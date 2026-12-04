@@ -1,0 +1,250 @@
+# Salida de backend/pruebas/analisis-bd.sql
+# Motor: PostgreSQL 18.6 | Base: practicas_carga (ANALYZE ejecutado)
+# Equipo: AMD Ryzen AI 7 350 w/ Radeon 860M (16 hilos) | 31.1 GB RAM | Windows 11
+
+== Tamaño de las tablas y uso de índices ==
+     tabla      | filas 
+----------------+-------
+ empresas       |   104
+ ofertas        |  1005
+ postulaciones  |  5000
+ reportes_notas |     4
+ usuarios       |  2109
+(5 filas)
+
+                    indice                     | usos 
+-----------------------------------------------+------
+ identidad.reportes_notas_pkey                 |    0
+ identidad.usuarios_codigo_estudiante_unico    |    0
+ identidad.usuarios_correo_unico               |    0
+ identidad.usuarios_pkey                       |    2
+ identidad.usuarios_ruc_unico                  |    0
+ ofertas.empresas_pkey                         |    6
+ ofertas.empresas_propietario_unico            |    0
+ ofertas.empresas_ruc_key                      |    0
+ ofertas.ofertas_empresa_id_idx                |    0
+ ofertas.ofertas_estado_fecha_limite_idx       |    1
+ ofertas.ofertas_pkey                          |    0
+ postulaciones.idx_postulaciones_estudiante    |    2
+ postulaciones.idx_postulaciones_oferta_estado |    3
+ postulaciones.postulaciones_pkey              |    0
+ postulaciones.postulaciones_unica             |    1
+(15 filas)
+
+== 1. EQ-01: búsqueda de ofertas (filtro de modalidad y carrera, página 5 de 20) ==
+                                                                                                     QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.719..0.723 rows=20.00 loops=1)
+   Buffers: shared hit=46
+   ->  Sort (actual time=0.708..0.713 rows=100.00 loops=1)
+         Sort Key: o.id DESC
+         Sort Method: top-N heapsort  Memory: 69kB
+         Buffers: shared hit=46
+         ->  Hash Join (actual time=0.514..0.577 rows=271.00 loops=1)
+               Hash Cond: (e.id = o.empresa_id)
+               Buffers: shared hit=43
+               ->  Seq Scan on empresas e (actual time=0.013..0.026 rows=104.00 loops=1)
+                     Filter: ((estado)::text = 'aprobada'::text)
+                     Buffers: shared hit=2
+               ->  Hash (actual time=0.488..0.489 rows=271.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 49kB
+                     Buffers: shared hit=41
+                     ->  Seq Scan on ofertas o (actual time=0.017..0.413 rows=271.00 loops=1)
+                           Filter: (((estado)::text = 'publicada'::text) AND ((modalidad)::text = 'remota'::text) AND (fecha_limite >= CURRENT_DATE) AND (lower((carrera)::text) = 'ingeniería de sistemas'::text))
+                           Rows Removed by Filter: 734
+                           Buffers: shared hit=41
+ Planning:
+   Buffers: shared hit=203 read=3
+ Planning Time: 1.474 ms
+ Execution Time: 0.770 ms
+(23 filas)
+
+== 2. EQ-01: conteo del mismo filtro ==
+                                                                                                  QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.378..0.380 rows=1.00 loops=1)
+   Buffers: shared hit=43
+   ->  Hash Join (actual time=0.316..0.359 rows=271.00 loops=1)
+         Hash Cond: (e.id = o.empresa_id)
+         Buffers: shared hit=43
+         ->  Seq Scan on empresas e (actual time=0.011..0.022 rows=104.00 loops=1)
+               Filter: ((estado)::text = 'aprobada'::text)
+               Buffers: shared hit=2
+         ->  Hash (actual time=0.295..0.295 rows=271.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 19kB
+               Buffers: shared hit=41
+               ->  Seq Scan on ofertas o (actual time=0.012..0.257 rows=271.00 loops=1)
+                     Filter: (((estado)::text = 'publicada'::text) AND ((modalidad)::text = 'remota'::text) AND (fecha_limite >= CURRENT_DATE) AND (lower((carrera)::text) = 'ingeniería de sistemas'::text))
+                     Rows Removed by Filter: 734
+                     Buffers: shared hit=41
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.298 ms
+ Execution Time: 0.415 ms
+(19 filas)
+
+== 3. EQ-01: búsqueda por texto (ILIKE, no usa índice) ==
+                                                                                  QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=1.780..1.783 rows=11.00 loops=1)
+   Buffers: shared hit=43
+   ->  Sort (actual time=1.779..1.781 rows=11.00 loops=1)
+         Sort Key: o.id DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=43
+         ->  Hash Join (actual time=0.218..1.767 rows=11.00 loops=1)
+               Hash Cond: (o.empresa_id = e.id)
+               Join Filter: (((o.titulo)::text ~~* '%práctica 77%'::text) OR (o.descripcion ~~* '%práctica 77%'::text) OR ((e.razon_social)::text ~~* '%práctica 77%'::text))
+               Rows Removed by Join Filter: 993
+               Buffers: shared hit=43
+               ->  Seq Scan on ofertas o (actual time=0.010..0.185 rows=1004.00 loops=1)
+                     Filter: (((estado)::text = 'publicada'::text) AND (fecha_limite >= CURRENT_DATE))
+                     Rows Removed by Filter: 1
+                     Buffers: shared hit=41
+               ->  Hash (actual time=0.033..0.033 rows=104.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                     Buffers: shared hit=2
+                     ->  Seq Scan on empresas e (actual time=0.008..0.020 rows=104.00 loops=1)
+                           Filter: ((estado)::text = 'aprobada'::text)
+                           Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.543 ms
+ Execution Time: 1.807 ms
+(25 filas)
+
+== 4. EQ-02: ¿el estudiante ya tiene una práctica aceptada? ==
+                                                 QUERY PLAN
+------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.074..0.075 rows=0.00 loops=1)
+   Buffers: shared hit=10
+   ->  Bitmap Heap Scan on postulaciones (actual time=0.073..0.074 rows=0.00 loops=1)
+         Recheck Cond: (estudiante_id = 500)
+         Filter: (estado = 'aceptada'::text)
+         Rows Removed by Filter: 5
+         Heap Blocks: exact=5
+         Buffers: shared hit=10
+         ->  Bitmap Index Scan on idx_postulaciones_estudiante (actual time=0.034..0.035 rows=5.00 loops=1)
+               Index Cond: (estudiante_id = 500)
+               Index Searches: 1
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=80
+ Planning Time: 0.526 ms
+ Execution Time: 0.097 ms
+(16 filas)
+
+== 5. EQ-02: inserción de la postulación (restricción única estudiante-oferta) ==
+BEGIN
+                                                QUERY PLAN
+-----------------------------------------------------------------------------------------------------------
+ Insert on postulaciones (actual time=0.427..0.428 rows=0.00 loops=1)
+   Buffers: shared hit=43 dirtied=1
+   ->  Subquery Scan on "*SELECT*" (actual time=0.110..0.111 rows=1.00 loops=1)
+         Buffers: shared hit=20
+         ->  Limit (actual time=0.044..0.044 rows=1.00 loops=1)
+               Buffers: shared hit=5
+               ->  Index Scan using usuarios_pkey on usuarios (actual time=0.043..0.043 rows=1.00 loops=1)
+                     Filter: (rol = 'estudiante'::text)
+                     Rows Removed by Filter: 100
+                     Index Searches: 1
+                     Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=68
+ Planning Time: 0.554 ms
+ Execution Time: 0.479 ms
+(15 filas)
+
+ROLLBACK
+== 6. Mis postulaciones del estudiante ==
+                                                 QUERY PLAN
+------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.046..0.047 rows=5.00 loops=1)
+   Sort Key: creada_en DESC, id DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=10
+   ->  Bitmap Heap Scan on postulaciones (actual time=0.019..0.023 rows=5.00 loops=1)
+         Recheck Cond: (estudiante_id = 500)
+         Heap Blocks: exact=5
+         Buffers: shared hit=7
+         ->  Bitmap Index Scan on idx_postulaciones_estudiante (actual time=0.008..0.008 rows=5.00 loops=1)
+               Index Cond: (estudiante_id = 500)
+               Index Searches: 1
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.155 ms
+ Execution Time: 0.066 ms
+(16 filas)
+
+== 7. Postulantes de una oferta (vista de la empresa) ==
+                                                                QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.123..0.124 rows=25.00 loops=1)
+   Sort Key: (CASE estado WHEN 'pendiente'::text THEN 0 WHEN 'aceptada'::text THEN 1 WHEN 'finalizada'::text THEN 2 ELSE 3 END), creada_en
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=30
+   ->  Bitmap Heap Scan on postulaciones (actual time=0.032..0.110 rows=25.00 loops=1)
+         Recheck Cond: (oferta_id = 5)
+         Heap Blocks: exact=25
+         Buffers: shared hit=27
+         ->  Bitmap Index Scan on idx_postulaciones_oferta_estado (actual time=0.006..0.006 rows=25.00 loops=1)
+               Index Cond: (oferta_id = 5)
+               Index Searches: 1
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.124 ms
+ Execution Time: 0.149 ms
+(16 filas)
+
+== 8. Vista de coordinación: resumen y listado por estado ==
+                                                          QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=1.410..1.411 rows=1.00 loops=1)
+   Group Key: estado
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=24
+   ->  Index Only Scan using idx_postulaciones_oferta_estado on postulaciones (actual time=0.010..0.507 rows=5000.00 loops=1)
+         Heap Fetches: 54
+         Index Searches: 1
+         Buffers: shared hit=24
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.129 ms
+ Execution Time: 1.449 ms
+(12 filas)
+
+                                      QUERY PLAN
+---------------------------------------------------------------------------------------
+ Limit (actual time=2.242..2.245 rows=20.00 loops=1)
+   Buffers: shared hit=142
+   ->  Sort (actual time=2.241..2.242 rows=20.00 loops=1)
+         Sort Key: creada_en DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=142
+         ->  Seq Scan on postulaciones (actual time=0.013..1.005 rows=5000.00 loops=1)
+               Filter: (estado = 'pendiente'::text)
+               Buffers: shared hit=142
+ Planning Time: 0.098 ms
+ Execution Time: 2.264 ms
+(11 filas)
+
+== 9. Verificación de créditos: lista de estudiantes pendientes ==
+                                             QUERY PLAN
+-----------------------------------------------------------------------------------------------------
+ Limit (actual time=0.513..0.513 rows=0.00 loops=1)
+   Buffers: shared hit=82
+   ->  Sort (actual time=0.512..0.513 rows=0.00 loops=1)
+         Sort Key: nombre, id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=82
+         ->  Seq Scan on usuarios (actual time=0.507..0.507 rows=0.00 loops=1)
+               Filter: (activo AND (creditos_verificados_en IS NULL) AND (rol = 'estudiante'::text))
+               Rows Removed by Filter: 2109
+               Buffers: shared hit=82
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.188 ms
+ Execution Time: 0.529 ms
+(14 filas)

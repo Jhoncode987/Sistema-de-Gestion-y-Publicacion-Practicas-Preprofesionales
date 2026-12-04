@@ -1,0 +1,900 @@
+{
+  "resumen": {
+    "fecha": "2026-11-18T17:47:45.278Z",
+    "baseUrl": "http://localhost:3000",
+    "accesosInvalidosRechazados": "50/50",
+    "controlesValidosExitosos": "25/25",
+    "datosProtegidosExpuestos": 0,
+    "escriturasIndebidas": 0,
+    "cumple": true
+  },
+  "antes": {
+    "resumen": {
+      "pendiente": 6765,
+      "aceptada": 0,
+      "rechazada": 1,
+      "retirada": 1,
+      "finalizada": 1,
+      "total": 6768
+    },
+    "ofertasA": [
+      [
+        "1003",
+        "publicada"
+      ]
+    ],
+    "ofertasB": [
+      [
+        "1005",
+        "cerrada"
+      ],
+      [
+        "1004",
+        "publicada"
+      ]
+    ],
+    "creditosA": [
+      200,
+      true
+    ],
+    "estudiantes": 2004
+  },
+  "despues": {
+    "resumen": {
+      "pendiente": 6765,
+      "aceptada": 0,
+      "rechazada": 1,
+      "retirada": 1,
+      "finalizada": 1,
+      "total": 6768
+    },
+    "ofertasA": [
+      [
+        "1003",
+        "publicada"
+      ]
+    ],
+    "ofertasB": [
+      [
+        "1005",
+        "cerrada"
+      ],
+      [
+        "1004",
+        "publicada"
+      ]
+    ],
+    "creditosA": [
+      200,
+      true
+    ],
+    "estudiantes": 2004
+  },
+  "resultados": [
+    {
+      "id": "V01",
+      "tipo": "valido",
+      "descripcion": "Estudiante consulta su sesión",
+      "cuenta": "estA",
+      "solicitud": "GET /auth/yo",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V02",
+      "tipo": "valido",
+      "descripcion": "Estudiante busca ofertas",
+      "cuenta": "estA",
+      "solicitud": "GET /ofertas?carrera=Ingenier%C3%ADa%20de%20Sistemas",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V03",
+      "tipo": "valido",
+      "descripcion": "Estudiante lee filtros",
+      "cuenta": "estA",
+      "solicitud": "GET /ofertas/filtros",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V04",
+      "tipo": "valido",
+      "descripcion": "Estudiante actualiza su perfil académico",
+      "cuenta": "estA",
+      "solicitud": "PUT /auth/perfil-academico",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V05",
+      "tipo": "valido",
+      "descripcion": "Estudiante A postula a la oferta de A",
+      "cuenta": "estA",
+      "solicitud": "POST /postulaciones",
+      "esperado": "201",
+      "obtenido": 201,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V06",
+      "tipo": "valido",
+      "descripcion": "Estudiante lista sus postulaciones",
+      "cuenta": "estA",
+      "solicitud": "GET /postulaciones/mias",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V07",
+      "tipo": "valido",
+      "descripcion": "Empresa A lista sus ofertas",
+      "cuenta": "empA",
+      "solicitud": "GET /ofertas/mias",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V08",
+      "tipo": "valido",
+      "descripcion": "Empresa A ve los postulantes de su oferta",
+      "cuenta": "empA",
+      "solicitud": "GET /postulaciones/oferta/1003",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V09",
+      "tipo": "valido",
+      "descripcion": "Coordinador ve pendientes",
+      "cuenta": "coord",
+      "solicitud": "GET /coordinacion/pendientes",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V10",
+      "tipo": "valido",
+      "descripcion": "Coordinador lista estudiantes",
+      "cuenta": "coord",
+      "solicitud": "GET /auth/estudiantes?estado=todos",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V11",
+      "tipo": "valido",
+      "descripcion": "Coordinador descarga el reporte de notas",
+      "cuenta": "coord",
+      "solicitud": "GET /auth/estudiantes/2108/reporte",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V12",
+      "tipo": "valido",
+      "descripcion": "Coordinador ve postulaciones",
+      "cuenta": "coord",
+      "solicitud": "GET /postulaciones/coordinacion",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V13",
+      "tipo": "valido",
+      "descripcion": "Empresa A acepta a su postulante",
+      "cuenta": "empA",
+      "solicitud": "POST /postulaciones/6791/aceptar",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V14",
+      "tipo": "valido",
+      "descripcion": "Coordinador asigna docente asesor",
+      "cuenta": "coord",
+      "solicitud": "PUT /postulaciones/6791/asesor",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V15",
+      "tipo": "valido",
+      "descripcion": "Estudiante B postula a la oferta de A",
+      "cuenta": "estB",
+      "solicitud": "POST /postulaciones",
+      "esperado": "201",
+      "obtenido": 201,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V16",
+      "tipo": "valido",
+      "descripcion": "Empresa A rechaza a su postulante",
+      "cuenta": "empA",
+      "solicitud": "POST /postulaciones/6792/rechazar",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V17",
+      "tipo": "valido",
+      "descripcion": "Estudiante B postula a la oferta de B",
+      "cuenta": "estB",
+      "solicitud": "POST /postulaciones",
+      "esperado": "201",
+      "obtenido": 201,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V18",
+      "tipo": "valido",
+      "descripcion": "Estudiante B retira su postulación",
+      "cuenta": "estB",
+      "solicitud": "POST /postulaciones/6793/retirar",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V19",
+      "tipo": "valido",
+      "descripcion": "Empresa B publica otra oferta",
+      "cuenta": "empB",
+      "solicitud": "POST /ofertas",
+      "esperado": "201",
+      "obtenido": 201,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V20",
+      "tipo": "valido",
+      "descripcion": "Empresa B cierra su oferta",
+      "cuenta": "empB",
+      "solicitud": "POST /ofertas/1005/cerrar",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V21",
+      "tipo": "valido",
+      "descripcion": "Coordinador consulta su sesión",
+      "cuenta": "coord",
+      "solicitud": "GET /auth/yo",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V22",
+      "tipo": "valido",
+      "descripcion": "Empresa A consulta su sesión",
+      "cuenta": "empA",
+      "solicitud": "GET /auth/yo",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V23",
+      "tipo": "valido",
+      "descripcion": "Empresa A finaliza la práctica",
+      "cuenta": "empA",
+      "solicitud": "POST /postulaciones/6791/finalizar",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V24",
+      "tipo": "valido",
+      "descripcion": "Coordinador verifica créditos de B",
+      "cuenta": "coord",
+      "solicitud": "PUT /auth/estudiantes/2109/verificacion",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "V25",
+      "tipo": "valido",
+      "descripcion": "Empresa B busca ofertas",
+      "cuenta": "empB",
+      "solicitud": "GET /ofertas",
+      "esperado": "200",
+      "obtenido": 200,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I01",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: buscar ofertas",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /ofertas",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I02",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: ofertas de empresa",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /ofertas/mias",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I03",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: publicar oferta",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /ofertas",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I04",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: ver sesión",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /auth/yo",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I05",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: cambiar perfil",
+      "cuenta": "sin sesión",
+      "solicitud": "PUT /auth/perfil-academico",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I06",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: listar estudiantes",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /auth/estudiantes",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I07",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: verificar créditos",
+      "cuenta": "sin sesión",
+      "solicitud": "PUT /auth/estudiantes/2108/verificacion",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I08",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: pendientes de coordinación",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /coordinacion/pendientes",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I09",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: aprobar oferta",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /coordinacion/ofertas/1003/aprobar",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I10",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: postular",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /postulaciones",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I11",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: mis postulaciones",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /postulaciones/mias",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I12",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: aceptar postulación",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /postulaciones/6791/aceptar",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I13",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: asignar asesor",
+      "cuenta": "sin sesión",
+      "solicitud": "PUT /postulaciones/6791/asesor",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I14",
+      "tipo": "denegado",
+      "descripcion": "Sin sesión: ver todas las postulaciones",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /postulaciones/coordinacion",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I15",
+      "tipo": "denegado",
+      "descripcion": "Token inventado",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /ofertas",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I16",
+      "tipo": "denegado",
+      "descripcion": "Token con firma alterada",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /ofertas",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I17",
+      "tipo": "denegado",
+      "descripcion": "Token de estudiante con rol cambiado a coordinador",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /coordinacion/pendientes",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I18",
+      "tipo": "denegado",
+      "descripcion": "Esquema de autorización distinto de Bearer",
+      "cuenta": "sin sesión",
+      "solicitud": "GET /ofertas",
+      "esperado": "401",
+      "obtenido": 401,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I19",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: pendientes de coordinación",
+      "cuenta": "estA",
+      "solicitud": "GET /coordinacion/pendientes",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I20",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: aprobar empresa",
+      "cuenta": "estA",
+      "solicitud": "POST /coordinacion/empresas/103/aprobar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I21",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: aprobar oferta",
+      "cuenta": "estA",
+      "solicitud": "POST /coordinacion/ofertas/1004/aprobar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I22",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: cerrar oferta como coordinación",
+      "cuenta": "estA",
+      "solicitud": "POST /coordinacion/ofertas/1004/cerrar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I23",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: publicar oferta",
+      "cuenta": "estA",
+      "solicitud": "POST /ofertas",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I24",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: ofertas de empresa",
+      "cuenta": "estA",
+      "solicitud": "GET /ofertas/mias",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I25",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: listar estudiantes",
+      "cuenta": "estA",
+      "solicitud": "GET /auth/estudiantes",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I26",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: verificarse sus propios créditos",
+      "cuenta": "estA",
+      "solicitud": "PUT /auth/estudiantes/2108/verificacion",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I27",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: asignarse asesor",
+      "cuenta": "estA",
+      "solicitud": "PUT /postulaciones/6791/asesor",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I28",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: ver todas las postulaciones",
+      "cuenta": "estA",
+      "solicitud": "GET /postulaciones/coordinacion",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I29",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: finalizar una práctica",
+      "cuenta": "estA",
+      "solicitud": "POST /postulaciones/6791/finalizar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I30",
+      "tipo": "denegado",
+      "descripcion": "Empresa: postular",
+      "cuenta": "empA",
+      "solicitud": "POST /postulaciones",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I31",
+      "tipo": "denegado",
+      "descripcion": "Empresa: mis postulaciones",
+      "cuenta": "empA",
+      "solicitud": "GET /postulaciones/mias",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I32",
+      "tipo": "denegado",
+      "descripcion": "Empresa: perfil académico",
+      "cuenta": "empA",
+      "solicitud": "PUT /auth/perfil-academico",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I33",
+      "tipo": "denegado",
+      "descripcion": "Empresa: subir reporte de notas",
+      "cuenta": "empA",
+      "solicitud": "PUT /auth/reporte-notas",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I34",
+      "tipo": "denegado",
+      "descripcion": "Empresa: pendientes de coordinación",
+      "cuenta": "empA",
+      "solicitud": "GET /coordinacion/pendientes",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I35",
+      "tipo": "denegado",
+      "descripcion": "Empresa: autoaprobarse",
+      "cuenta": "empA",
+      "solicitud": "POST /coordinacion/empresas/103/aprobar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I36",
+      "tipo": "denegado",
+      "descripcion": "Empresa: autoaprobar una oferta",
+      "cuenta": "empB",
+      "solicitud": "POST /coordinacion/ofertas/1004/aprobar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I37",
+      "tipo": "denegado",
+      "descripcion": "Empresa: listar estudiantes",
+      "cuenta": "empA",
+      "solicitud": "GET /auth/estudiantes",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I38",
+      "tipo": "denegado",
+      "descripcion": "Empresa: verificar créditos",
+      "cuenta": "empA",
+      "solicitud": "PUT /auth/estudiantes/2109/verificacion",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I39",
+      "tipo": "denegado",
+      "descripcion": "Empresa: asignar asesor",
+      "cuenta": "empA",
+      "solicitud": "PUT /postulaciones/6791/asesor",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I40",
+      "tipo": "denegado",
+      "descripcion": "Empresa: retirar una postulación de estudiante",
+      "cuenta": "empA",
+      "solicitud": "POST /postulaciones/6793/retirar",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I41",
+      "tipo": "denegado",
+      "descripcion": "Empresa B: cerrar la oferta de A",
+      "cuenta": "empB",
+      "solicitud": "POST /ofertas/1003/cerrar",
+      "esperado": "403/404",
+      "obtenido": 404,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I42",
+      "tipo": "denegado",
+      "descripcion": "Empresa B: ver postulantes de la oferta de A",
+      "cuenta": "empB",
+      "solicitud": "GET /postulaciones/oferta/1003",
+      "esperado": "403/404",
+      "obtenido": 404,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I43",
+      "tipo": "denegado",
+      "descripcion": "Empresa B: aceptar postulación de la oferta de A",
+      "cuenta": "empB",
+      "solicitud": "POST /postulaciones/6792/aceptar",
+      "esperado": "403/404",
+      "obtenido": 404,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I44",
+      "tipo": "denegado",
+      "descripcion": "Empresa B: finalizar práctica de la oferta de A",
+      "cuenta": "empB",
+      "solicitud": "POST /postulaciones/6791/finalizar",
+      "esperado": "403/404",
+      "obtenido": 404,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I45",
+      "tipo": "denegado",
+      "descripcion": "Estudiante B: retirar postulación de A",
+      "cuenta": "estB",
+      "solicitud": "POST /postulaciones/6791/retirar",
+      "esperado": "403/404",
+      "obtenido": 404,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I46",
+      "tipo": "denegado",
+      "descripcion": "Estudiante A: descargar reporte de notas de B",
+      "cuenta": "estA",
+      "solicitud": "GET /auth/estudiantes/2109/reporte",
+      "esperado": "403",
+      "obtenido": 403,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I47",
+      "tipo": "denegado",
+      "descripcion": "Registro propio como coordinador",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /auth/registro",
+      "esperado": "400",
+      "obtenido": 400,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I48",
+      "tipo": "denegado",
+      "descripcion": "Registro con rol inventado",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /auth/registro",
+      "esperado": "400",
+      "obtenido": 400,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I49",
+      "tipo": "denegado",
+      "descripcion": "Estudiante: créditos fuera de rango",
+      "cuenta": "estA",
+      "solicitud": "PUT /auth/perfil-academico",
+      "esperado": "400",
+      "obtenido": 400,
+      "correcto": true,
+      "datosExpuestos": false
+    },
+    {
+      "id": "I50",
+      "tipo": "denegado",
+      "descripcion": "Estudiante con correo no institucional",
+      "cuenta": "sin sesión",
+      "solicitud": "POST /auth/registro",
+      "esperado": "400",
+      "obtenido": 400,
+      "correcto": true,
+      "datosExpuestos": false
+    }
+  ]
+}

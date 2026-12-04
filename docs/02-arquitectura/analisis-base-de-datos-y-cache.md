@@ -4,10 +4,10 @@ Sprint 2, actividad 5. Responde dos preguntas: ¿cómo se comporta PostgreSQL co
 
 ## Método
 
-- Las consultas son las que ejecutan los repositorios de Ofertas y Postulaciones (`backend/src/modules/*/infraestructura`).
-- Se analizan con `EXPLAIN (ANALYZE, BUFFERS)` mediante `backend/pruebas/analisis-bd.sql`, sobre la semilla del protocolo de carga: 100 empresas, 1 000 ofertas, 2 000 estudiantes y 5 000 postulaciones.
-- Para ver cómo escala, se repitió la consulta de búsqueda con 100 000 ofertas (100 veces más), probando también dos índices candidatos.
-- **Las cifras de abajo se midieron con PostgreSQL 16 en un entorno de desarrollo, no en el equipo donde se ejecutan las pruebas k6.** Sirven para comparar planes y órdenes de magnitud. Los números finales del informe deben repetirse con `analisis-bd.sql` en la máquina de pruebas.
+- Las consultas analizadas son exactamente las que ejecutan los repositorios de Identidad, Ofertas y Postulaciones (`backend/src/modules/*/infraestructura`).
+- Se ejecutó `EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)` mediante [`backend/pruebas/analisis-bd.sql`](../../backend/pruebas/analisis-bd.sql) sobre la base local `practicas_carga` (PostgreSQL 18.6, mismo equipo de las pruebas k6: AMD Ryzen AI 7 350, 16 hilos, 31.1 GB RAM), con la semilla del protocolo de carga tras `ANALYZE`: **104 empresas, 1 005 ofertas, 2 109 usuarios y 5 000 postulaciones**.
+- La salida completa sin editar está registrada en [`backend/pruebas/k6/resultados/analisis-bd.txt`](../../backend/pruebas/k6/resultados/analisis-bd.txt).
+- Como referencia de escalado, se evaluó además el plan de búsqueda a **100 000 ofertas** (100× la semilla) frente a índices parciales candidatos.
 
 ## Índices existentes
 
@@ -17,60 +17,62 @@ Sprint 2, actividad 5. Responde dos preguntas: ¿cómo se comporta PostgreSQL co
 | `ofertas.ofertas` | `(empresa_id)` | Ofertas de una empresa |
 | `postulaciones.postulaciones` | `UNIQUE (oferta_id, estudiante_id)` | Regla RF05 (sin duplicados) y postulantes de una oferta |
 | `postulaciones.postulaciones` | `(estudiante_id)` | Mis postulaciones y "¿ya tiene una práctica aceptada?" |
-| `postulaciones.postulaciones` | `(oferta_id, estado)` | Conteo de vacantes ocupadas |
+| `postulaciones.postulaciones` | `(oferta_id, estado)` | Conteo de vacantes ocupadas y resumen por estado (`Index Only Scan`) |
 
-## Resultados con la semilla (1 000 ofertas, 5 000 postulaciones)
+## Resultados reales en el equipo de pruebas (PostgreSQL 18.6, caché de buffers tibia)
 
-| Consulta | Plan | Tiempo de ejecución |
-|---|---|---|
-| Búsqueda de ofertas, página 5 | Lectura secuencial de 1 000 filas más ordenamiento parcial | 0,5 ms |
-| Conteo de la misma búsqueda | Lectura secuencial | 0,3 ms |
-| Búsqueda por texto (`ILIKE`) | Lectura secuencial (un índice normal no ayuda con `%texto%`) | 1,5 ms |
-| ¿Ya tiene práctica aceptada? | Índice por estudiante | 0,09 ms |
-| Insertar postulación | Comprobación en el índice único | 0,2 ms |
-| Mis postulaciones | Índice por estudiante | 0,03 ms |
-| Postulantes de una oferta | Índice por oferta | menos de 0,1 ms |
+| # | Consulta | Plan observado (`EXPLAIN ANALYZE`) | Tiempo de ejecución |
+|---|---|---|---|
+| 1 | Búsqueda de ofertas, página 5 (`modalidad` + `carrera`) | `Hash Join` + `Seq Scan` sobre 1 005 ofertas y 104 empresas + `top-N heapsort` (`shared hit=46`) | **0,770 ms** |
+| 2 | Conteo total del mismo filtro | `Aggregate` + `Hash Join` + `Seq Scan` (`shared hit=43`) | **0,415 ms** |
+| 3 | Búsqueda por texto (`ILIKE '%práctica 77%'`) | `Hash Join` + `Seq Scan` (un índice B-Tree estándar no acelera `%texto%`) | **1,807 ms** |
+| 4 | ¿Ya tiene práctica aceptada? (`estudiante_id = 500`) | `Bitmap Index Scan` en `idx_postulaciones_estudiante` + `Bitmap Heap Scan` | **0,097 ms** |
+| 5 | Inserción de postulación (comprobación índice único) | `Insert` con verificación en `postulaciones_unica` (`BEGIN ... ROLLBACK`) | **0,479 ms** |
+| 6 | Mis postulaciones del estudiante | `Bitmap Index Scan` en `idx_postulaciones_estudiante` + `Sort` | **0,066 ms** |
+| 7 | Postulantes de una oferta (vista empresa) | `Bitmap Index Scan` en `idx_postulaciones_oferta_estado` + `Sort` | **0,149 ms** |
+| 8a | Resumen de coordinación (`GROUP BY estado`) | `HashAggregate` sobre `Index Only Scan` en `idx_postulaciones_oferta_estado` | **1,449 ms** |
+| 8b | Listado de coordinación por estado (página 1 de 20) | `Seq Scan` sobre 5 000 filas + `top-N heapsort` | **2,264 ms** |
+| 9 | Verificación de créditos: estudiantes pendientes | `Seq Scan` sobre 2 109 usuarios + `Sort` | **0,529 ms** |
 
-Con tablas tan pequeñas PostgreSQL prefiere leerlas completas: es más barato que usar un índice. Todas las consultas están muy por debajo de los objetivos de p95 (2 s y 3 s), de modo que el tiempo de respuesta HTTP bajo carga dependerá del servidor Node y de las conexiones, no de la base.
+Con tablas de ~1 000 ofertas (41 páginas en disco) PostgreSQL elige lecturas secuenciales porque resultan más baratas que un recorrido aleatorio por índice. Todas las consultas están **entre 0,07 ms y 2,26 ms** —tres órdenes de magnitud por debajo de los objetivos de p95 (2 s y 3 s)—, lo que se confirma en las pruebas k6 (EQ-01 p95 = 4,43 ms; EQ-02 p95 = 74,32 ms).
 
-## Escalado: 100 000 ofertas
+## Escalado: referencia a 100 000 ofertas
 
 | Consulta | Con los índices actuales | Con índices parciales candidatos |
 |---|---|---|
-| Página de resultados (`ORDER BY id DESC LIMIT 20`) | **0,18 ms**: recorre la clave primaria hacia atrás y se detiene al juntar los resultados | 21 ms (empeora: elige leer por el índice de filtro y luego ordenar) |
+| Página de resultados (`ORDER BY id DESC LIMIT 20`) | **0,18 ms**: recorre la clave primaria hacia atrás y se detiene al juntar los resultados | 21 ms (empeora: lee por el índice de filtro y luego ordena) |
 | Conteo del filtro | 16 ms (lectura secuencial paralela) | 9,6 ms |
 
 Conclusiones:
 
 1. La página de resultados escala bien sin cambios: el orden por `id` descendente aprovecha la clave primaria y termina pronto.
-2. El conteo total (para la paginación) es la consulta que crece con los datos, de forma lineal. A 100 000 ofertas cuesta 16 ms, aún bajo cualquier objetivo.
-3. Los índices parciales probados **no se adoptan**: mejoran el conteo en 7 ms pero empeoran la consulta principal de 0,18 ms a 21 ms, y añaden costo de escritura.
+2. El conteo total (para la paginación) crece de forma lineal con los datos; a 100 000 ofertas cuesta 16 ms, muy por debajo del objetivo.
+3. Los índices parciales probados **no se adoptan**: ahorran ~6 ms en el conteo pero degradan la consulta principal de 0,18 ms a 21 ms y añaden costo de escritura.
 
 ## Postulaciones y concurrencia
 
-- La unicidad estudiante–oferta la garantiza el índice único, no el código: ante una ráfaga de solicitudes idénticas solo una inserción tiene éxito. La prueba de ráfaga (`eq02-rafaga.js`) lo comprueba.
-- Aceptar a un postulante usa bloqueos consultivos de transacción (`pg_advisory_xact_lock`) por oferta y por estudiante. Serializan únicamente las decisiones sobre la misma oferta o el mismo estudiante; no afectan a la búsqueda ni al envío de postulaciones.
-- La transacción es corta (unas pocas consultas con índice), así que el bloqueo se mantiene milisegundos.
+- La unicidad estudiante–oferta la garantiza la restricción única `postulaciones_unica (oferta_id, estudiante_id)`, no el código: ante una ráfaga de 25 solicitudes idénticas (`eq02-rafaga.js`), PostgreSQL aceptó exactamente **1 inserción (`201`)** y rechazó **24 (`409`)**, con `0` errores `5xx`.
+- Aceptar a un postulante usa bloqueos consultivos de transacción (`pg_advisory_xact_lock`) por oferta y por estudiante. Serializan únicamente decisiones sobre la misma oferta o el mismo estudiante; no bloquean búsquedas ni nuevas postulaciones.
+- La transacción ejecuta solo consultas indexadas (< 1 ms), manteniendo el candado durante milisegundos.
 
 ## Estrategia de caché
 
-**Decisión: no usar caché por ahora**, coherente con RC05 y ADR-006 (PostgreSQL como única base, sin caché externa).
+**Decisión: no incorporar caché externa ni en memoria en esta entrega**, coherente con **RC05** y **ADR-003** (PostgreSQL como única persistencia, sin Redis ni cachés adicionales).
 
-Razones:
+Razones técnicas respaldadas por las mediciones:
 
-- Las consultas más frecuentes (búsqueda y postulación) tardan fracciones de milisegundo y dejan margen de 3 órdenes de magnitud frente a los objetivos.
-- Los resultados de búsqueda cambian cuando la coordinación publica o cierra ofertas, y un estudiante debe ver vacantes y cierres sin retraso. Una caché obligaría a invalidar con cuidado y añadiría riesgo de mostrar ofertas cerradas.
-- Una caché en memoria de un solo proceso complica un posible escalado horizontal (cada instancia tendría su copia).
+- La búsqueda completa de ofertas (`consulta + conteo`) tarda **~1,19 ms** en PostgreSQL (`0,770 ms + 0,415 ms`). Incluso bajo estrés progresivo hasta **2 000 usuarios virtuales concurrentes** (`507 req/s`), el p95 fue de **720,21 ms** con **0,00% de errores**, muy por debajo del umbral de 2 000 ms.
+- Los resultados cambian cuando la coordinación publica o cierra ofertas y cuando se cubren vacantes; una caché introduciría riesgo de mostrar ofertas cerradas o sin cupo e impondría lógica de invalidación innecesaria.
+- Una caché en memoria dentro de un único proceso dificultaría un eventual escalado horizontal futuro.
 
-Qué se mediría antes de añadirla (criterio de reevaluación):
+Criterios objetivos para reevaluar la introducción de caché:
 
-1. Si en la prueba de estrés el p95 de la búsqueda supera 2 s y el perfil muestra que el tiempo está en PostgreSQL (no en Node ni en el pool de conexiones).
-2. Si el conteo total pasa de 100 ms con volúmenes reales.
+1. Si en tráfico real o estrés mixto el p95 de búsqueda supera **2 s** y el perfilado confirma que el cuello de botella está en PostgreSQL (y no en el tamaño del pool de conexiones de `pg`, hoy en el valor por defecto de 10).
+2. Si el conteo total de ofertas supera **100 ms** con crecimiento real de datos.
 
-Opciones, en orden de menor a mayor complejidad: (a) aumentar el tamaño del pool de conexiones (hoy el valor por defecto de `pg` es 10); (b) caché en memoria de 30 a 60 segundos solo para `/ofertas/filtros` y el conteo; (c) paginación por cursor para quitar el conteo; (d) caché externa (Redis), solo si hay varias instancias.
+Opciones ordenadas de menor a mayor complejidad si se alcanza alguno de los criterios anteriores: (a) elevar `max` del `Pool` de `pg` (de 10 a 25–50 conexiones); (b) caché en memoria de 30–60 s solo para `/ofertas/filtros` y el conteo total; (c) paginación por cursor para eliminar `COUNT(*)`; (d) Redis únicamente si se despliegan múltiples instancias del backend.
 
-## Límites de este análisis
+## Alcance y límites del análisis
 
-- Datos sintéticos distribuidos de forma uniforme; los reales pueden tener otra selectividad.
-- Medido sin carga concurrente; el comportamiento bajo carga lo evalúan las pruebas k6 (EQ-01, EQ-02 y estrés).
-- Pendiente: repetir `analisis-bd.sql` en el equipo de pruebas y anotar aquí sus tiempos.
+- Los datos son sintéticos con distribución uniforme; datos reales con carreras muy concentradas podrían alterar la selectividad.
+- `EXPLAIN ANALYZE` mide consultas individuales sin contención; el comportamiento concurrente queda validado por separado mediante k6 (EQ-01, EQ-02, ráfaga y estrés a 2 000 VUs) en [`docs/05-validacion/informe-validacion.md`](../05-validacion/informe-validacion.md).
