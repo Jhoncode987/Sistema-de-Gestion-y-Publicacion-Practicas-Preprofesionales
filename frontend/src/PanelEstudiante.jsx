@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { pedirApi } from "./api.js";
-import { CICLOS, formatearFecha, formatearFechaHora } from "./formato.js";
+import { CICLOS, formatearFechaHora } from "./formato.js";
 import ListadoOfertas from "./ListadoOfertas.jsx";
 
 const ESTADOS = {
