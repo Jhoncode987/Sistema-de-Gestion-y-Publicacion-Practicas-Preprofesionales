@@ -20,9 +20,9 @@ test("sirve la página de Swagger UI en local apuntando a la especificación loc
   doc.pagina({}, r);
   assert.match(r.cabeceras["Content-Type"], /text\/html/);
   assert.match(r.cuerpo, /swagger-ui/);
-  assert.match(r.cuerpo, /url: "openapi\.yaml"/);
-  assert.match(r.cuerpo, /href="swagger-ui\.css"/);
-  assert.match(r.cuerpo, /src="swagger-ui-bundle\.js"/);
+  assert.match(r.cuerpo, /url: "\/api-docs\/openapi\.yaml"/);
+  assert.match(r.cuerpo, /href="\/api-docs\/swagger-ui\.css"/);
+  assert.match(r.cuerpo, /src="\/api-docs\/swagger-ui-bundle\.js"/);
   assert.ok(!r.cuerpo.includes("unpkg.com"));
   assert.ok(fs.existsSync(path.join(doc.directorioAssets, "swagger-ui-bundle.js")));
 });

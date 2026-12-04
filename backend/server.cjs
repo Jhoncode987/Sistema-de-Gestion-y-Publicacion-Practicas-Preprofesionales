@@ -145,11 +145,11 @@ const listarOfertas = crearListarOfertas(ofertasRepository);
 const listarFiltros = crearListarFiltros(ofertasRepository);
 
 // Documentación OpenAPI/Swagger de la API (pública y offline con swagger-ui-dist).
+// Sin redirección /api-docs -> /api-docs/ (en Express sin strict routing causaría bucle).
 const documentacionApi = crearDocumentacionApi();
-app.get("/api-docs", (req, res) => res.redirect("/api-docs/"));
-app.get("/api-docs/", documentacionApi.pagina);
+app.get("/api-docs", documentacionApi.pagina);
 app.get("/api-docs/openapi.yaml", documentacionApi.especificacion);
-app.use("/api-docs/", express.static(documentacionApi.directorioAssets, { index: false }));
+app.use("/api-docs", express.static(documentacionApi.directorioAssets, { index: false }));
 
 // Conectar las piezas del módulo Identidad.
 const usuariosRepository = crearUsuariosRepository(pool);
