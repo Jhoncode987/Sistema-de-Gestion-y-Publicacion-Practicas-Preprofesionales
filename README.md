@@ -1,5 +1,18 @@
 # Sistema Web para la Gestión y Publicación de Prácticas Preprofesionales de la UNSCH
 
+## Despliegue en Producción (Sprint 3)
+
+La aplicación se encuentra integrada y desplegada públicamente sobre **HTTPS**:
+
+| Componente | Plataforma | Enlace directo |
+|---|---|---|
+| **Portal Web (Frontend)** | Vercel (Plan Hobby · CDN Global) | [`https://practicas-unsch.vercel.app`](https://practicas-unsch.vercel.app) |
+| **API REST (Salud del servicio)** | Render (Web Service · Plan Free · US East) | [`https://practicas-unsch-api.onrender.com/api/v1/salud`](https://practicas-unsch-api.onrender.com/api/v1/salud) |
+| **Documentación OpenAPI / Swagger UI** | Render (`swagger-ui-dist` local) | [`https://practicas-unsch-api.onrender.com/api-docs`](https://practicas-unsch-api.onrender.com/api-docs) |
+| **Base de datos (PostgreSQL 18)** | Neon (Plan Free · AWS US East 1 · `practicas-unsch` / `production`) | Privada vía TLS (`DATABASE_URL`) |
+
+Ver topología completa, variables de entorno, procedimiento de integración/despliegue continuo y nota sobre *cold start* en **[docs/02-arquitectura/despliegue.md](docs/02-arquitectura/despliegue.md)**.
+
 ## Descripción
 Propuesta de sistema web para la Universidad Nacional de San Cristóbal de Huamanga (UNSCH), elaborada como parte del curso de Arquitectura de Software. Busca centralizar la gestión de prácticas preprofesionales para estudiantes, empresas y coordinadores.
 
@@ -88,4 +101,4 @@ La decisión está registrada en el [ADR-006](docs/02-arquitectura/decisiones-ar
    Abre `http://localhost:5173`. Vite redirige `/api` al backend.
 
 ## Estado
-Primera versión funcional completa del **Sprint 2** desplegable y validada. Los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`) están implementados sobre el monolito modular con las cuatro capas de Clean Architecture (`dominio`, `aplicacion`, `infraestructura` y `presentacion`), API REST documentada en OpenAPI 3 / Swagger UI offline (`/api-docs`) y portal web en React 19 sobre PostgreSQL. Las pruebas automatizadas comprenden **18 suites y 112 pruebas en Jest** (**92,68 % de cobertura de líneas**) ejecutadas en GitHub Actions (incluyendo `oxlint` y compilación del frontend). Los escenarios de atributos de calidad (**EQ-01**, **EQ-02**, ráfaga de 25, estrés hasta **2 000 VUs**, **EQ-03** de seguridad, **EQ-04** de mantenibilidad y `EXPLAIN ANALYZE` de PostgreSQL) están ejecutados y documentados en [`docs/05-validacion/informe-validacion.md`](docs/05-validacion/informe-validacion.md) y [`docs/05-validacion/matriz-trazabilidad.md`](docs/05-validacion/matriz-trazabilidad.md). Los cuatro módulos restantes (Convenios, Notificaciones, Integración Académica con SIGA y Reportes/Auditoría) quedan documentados como alcance del Sprint 3.
+Versión funcional integrada, validada y **desplegada en producción (Sprint 3)** sobre **Vercel** (frontend), **Render** (backend) y **Neon** (PostgreSQL 18). Los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`) están implementados sobre el monolito modular con las cuatro capas de Clean Architecture (`dominio`, `aplicacion`, `infraestructura` y `presentacion`), API REST documentada en OpenAPI 3 / Swagger UI offline (`/api-docs`) y portal web en React 19. Las pruebas automatizadas comprenden **18 suites y 112 pruebas en Jest** (**92,68 % de cobertura de líneas**) ejecutadas en GitHub Actions (incluyendo `oxlint` y compilación del frontend). Los escenarios de atributos de calidad (**EQ-01**, **EQ-02**, ráfaga de 25, estrés hasta **2 000 VUs**, **EQ-03** de seguridad, **EQ-04** de mantenibilidad y `EXPLAIN ANALYZE` de PostgreSQL) están documentados en [`docs/05-validacion/informe-validacion.md`](docs/05-validacion/informe-validacion.md) y [`docs/05-validacion/matriz-trazabilidad.md`](docs/05-validacion/matriz-trazabilidad.md). Los cuatro módulos restantes (Convenios, Notificaciones, Integración Académica con SIGA y Reportes/Auditoría) quedan documentados como trabajo futuro.

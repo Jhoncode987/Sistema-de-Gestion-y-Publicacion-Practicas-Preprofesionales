@@ -1,6 +1,6 @@
 # Diagramas C4 — Sistema de Prácticas Preprofesionales UNSCH
 
-**Estado:** arquitectura base del Sprint 1 actualizada al cierre del Sprint 2. Los diagramas describen la vista completa de los siete módulos; los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`) ya están implementados, desplegados y validados (ver [matriz de trazabilidad](../../05-validacion/matriz-trazabilidad.md)).
+**Estado:** arquitectura base del Sprint 1 actualizada al cierre del **Sprint 3 (Integración y Despliegue)**. Los diagramas describen la vista completa de los siete módulos; los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`) están implementados, validados y **desplegados en producción** sobre Vercel, Render y Neon (ver [despliegue.md](../despliegue.md) y [matriz de trazabilidad](../../05-validacion/matriz-trazabilidad.md)).
 
 ## Convenciones y trazabilidad
 
@@ -50,29 +50,45 @@ flowchart LR
 
 ---
 
-## C2 — Diagrama de contenedores
+## C2 — Diagrama de contenedores y despliegue en producción (Sprint 3)
 
-**Propósito:** mostrar las aplicaciones ejecutables y almacenes de datos, sus responsabilidades y tecnologías propuestas. En C4, “contenedor” no significa necesariamente un contenedor Docker.
+**Propósito:** mostrar las aplicaciones ejecutables, almacenes de datos, proveedores de despliegue en la nube, protocolos de comunicación y responsabilidades. En C4, "contenedor" representa una unidad ejecutable o almacén de datos.
 
 ```mermaid
 flowchart TB
-    Users["Estudiantes, empresas, / coordinadores y administradores"]
+    Users["Estudiantes, empresas,\ncoordinadores y administradores"]
     Office["Oficina de Prácticas"]
 
-    subgraph System["Sistema Web de Prácticas Preprofesionales UNSCH"]
-        Web["Portal web / React (propuesto) / Interfaz de usuario"]
-        API["Backend / API REST / Monolito modular / Clean Architecture"]
-        DB[("Base de datos relacional / PostgreSQL (propuesto)")]
+    subgraph Cloud["Despliegue en Producción (Sprint 3) — HTTPS / TLS"]
+        subgraph Vercel["Vercel · Plan Hobby (CDN Global)"]
+            Web["Portal web (SPA)\nReact 19 + Vite\nhttps://practicas-unsch.vercel.app"]
+        end
+
+        subgraph Render["Render · Plan Free (US East - Virginia)"]
+            API["Backend / API REST\nNode.js + Express 5\nMonolito modular · Clean Architecture (4 capas)\nhttps://practicas-unsch-api.onrender.com"]
+        end
+
+        subgraph Neon["Neon · Plan Free (AWS US East 1 - N. Virginia)"]
+            DB[("Base de datos relacional\nPostgreSQL 18 (rama production)\nEsquemas: identidad, ofertas, postulaciones")]
+        end
     end
 
-    SIGA["SIGA / sistema académico / (integración sujeta a autorización)"]
+    SIGA["SIGA / sistema académico\n(integración futura sujeta a autorización)"]
 
-    Users -->|"HTTPS"| Web
-    Office -->|"HTTPS"| Web
-    Web -->|"HTTPS, JSON"| API
-    API -->|"SQL / transacciones"| DB
+    Users -->|"HTTPS (TLS)"| Web
+    Office -->|"HTTPS (TLS)"| Web
+    Web -->|"HTTPS / JSON\nCORS + Bearer JWT"| API
+    API -->|"SQL / transacciones sobre TLS\n(sslmode=require)"| DB
     API -.->|"Consulta de elegibilidad mediante adaptador"| SIGA
 ```
+
+### Relación con los proveedores de despliegue (Sprint 3)
+
+| Contenedor C4 | Plataforma / Proveedor | Región y Plan | Protocolo y configuración |
+|---|---|---|---|
+| **Portal web (React 19 + Vite)** | **Vercel** | CDN Global · Plan Hobby | Servido por HTTPS en `https://practicas-unsch.vercel.app`; consume la API vía `VITE_API_URL`. |
+| **Backend / API REST (Node.js + Express 5)** | **Render** (Web Service) | US East (Virginia) · Plan Free | Expuesto por HTTPS en `https://practicas-unsch-api.onrender.com` (`/api/v1/*`, `/api-docs`); CORS restringido por `CORS_ORIGIN`. |
+| **Base de datos (PostgreSQL 18)** | **Neon** (Serverless PostgreSQL) | AWS US East 1 (N. Virginia) · Plan Free | Proyecto `practicas-unsch`, rama `production`; conexión cifrada por TLS (`DATABASE_URL` con `sslmode=require`). |
 
 ### Relación del C2 con la referencia funcional Bumeran
 
@@ -246,10 +262,10 @@ classDiagram
 
 ## Decisiones y límites conocidos
 
-1. La arquitectura seleccionada es monolito modular con API REST y Clean Architecture; no se proponen microservicios en esta etapa.
-2. React, Node.js con Express y PostgreSQL están confirmados en el ADR-006 y se verifican con el listado de ofertas; los demás casos de uso siguen sin implementar.
-3. La integración con SIGA depende de acceso autorizado; las notificaciones base son internas en PostgreSQL.
-4. El despliegue en nube se documentará en una etapa posterior, tal como se acordó para el proyecto.
+1. La arquitectura seleccionada es monolito modular con API REST y Clean Architecture en cuatro capas (`dominio`, `aplicacion`, `infraestructura`, `presentacion`); no se proponen microservicios en esta etapa.
+2. React 19 + Vite, Node.js + Express 5 y PostgreSQL 18 están confirmados en el ADR-006 e implementados en producción para los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`), respaldados por 112 pruebas Jest (92,68 % cobertura) y validación de carga/seguridad.
+3. La integración con SIGA depende de acceso autorizado (mitigada temporalmente con verificación manual de créditos en PDF, ADR-011); los módulos Convenios, Notificaciones y Reportes/Auditoría quedan como evolución futura.
+4. El despliegue en nube está operativo sobre **Vercel** (frontend), **Render** (backend) y **Neon** (PostgreSQL 18 en AWS US East 1), documentado en [despliegue.md](../despliegue.md).
 5. Los diagramas C1–C4 mantienen el mismo límite de sistema, los mismos actores y nombres coherentes entre niveles.
 
 ## Aclaración de los límites del diseño
