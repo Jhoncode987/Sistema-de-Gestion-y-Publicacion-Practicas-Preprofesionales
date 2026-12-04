@@ -14,12 +14,17 @@ function respuesta() {
   };
 }
 
-test("sirve la página de Swagger UI apuntando a la especificación local", () => {
+test("sirve la página de Swagger UI en local apuntando a la especificación local (sin CDN externo)", () => {
+  const doc = crearDocumentacionApi();
   const r = respuesta();
-  crearDocumentacionApi().pagina({}, r);
+  doc.pagina({}, r);
   assert.match(r.cabeceras["Content-Type"], /text\/html/);
   assert.match(r.cuerpo, /swagger-ui/);
   assert.match(r.cuerpo, /url: "openapi\.yaml"/);
+  assert.match(r.cuerpo, /href="swagger-ui\.css"/);
+  assert.match(r.cuerpo, /src="swagger-ui-bundle\.js"/);
+  assert.ok(!r.cuerpo.includes("unpkg.com"));
+  assert.ok(fs.existsSync(path.join(doc.directorioAssets, "swagger-ui-bundle.js")));
 });
 
 test("sirve la especificación OpenAPI 3", () => {

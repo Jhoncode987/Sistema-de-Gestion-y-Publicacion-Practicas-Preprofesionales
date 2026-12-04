@@ -2,14 +2,14 @@ const test = require("../../../compartido/pruebas.cjs");
 const assert = require("node:assert/strict");
 
 const { crearAutenticar, requerirRol } = require("./autenticacion.middleware.cjs");
-const { crearManejadores } = require("./auth.routes.cjs");
-const { crearServicioTokens } = require("../aplicacion/tokens.cjs");
+const { crearAuthRouter, crearManejadores } = require("./auth.routes.cjs");
+const { crearServicioTokens } = require("../infraestructura/tokens.cjs");
 const {
   DatosInvalidosError,
   CuentaDuplicadaError,
   CredencialesInvalidasError,
   DemasiadosIntentosError
-} = require("../aplicacion/errores.cjs");
+} = require("../dominio/errores.cjs");
 
 function respuestaFalsa() {
   return {
@@ -117,4 +117,80 @@ test("registro responde 201, login 200 y yo devuelve el usuario", async () => {
   res = respuestaFalsa();
   await m.yo({ usuario: { id: "2" } }, res);
   assert.equal(res.estado, 401);
+});
+
+test("manejadores de perfil académico, reporte PDF y verificación responden y propagan errores", async () => {
+  const pdf = Buffer.from("%PDF-1.4");
+  const m = crearManejadores({
+    actualizarPerfilAcademico: async (id, body) => ({ id, ...body }),
+    subirReporteNotas: async () => ({ subido: true }),
+    listarEstudiantes: async () => ({ items: [], total: 0 }),
+    obtenerReporteNotas: async () => pdf,
+    verificarCreditos: async (cid, eid, body) => ({ estudiante: { id: eid, creditos: body.creditos } })
+  });
+
+  const conCabeceras = () => ({
+    estado: 200,
+    cuerpo: undefined,
+    cabeceras: {},
+    status(n) { this.estado = n; return this; },
+    json(c) { this.cuerpo = c; return this; },
+    set(k, v) { this.cabeceras[k] = v; },
+    send(c) { this.cuerpo = c; }
+  });
+
+  let res = conCabeceras();
+  await m.perfilAcademico({ usuario: { id: "1" }, body: { ciclo: 8 } }, res);
+  assert.deepEqual(res.cuerpo, { usuario: { id: "1", ciclo: 8 } });
+
+  res = conCabeceras();
+  await m.subirReporte({ usuario: { id: "1" }, body: pdf }, res);
+  assert.deepEqual(res.cuerpo, { subido: true });
+
+  res = conCabeceras();
+  await m.estudiantes({ usuario: { id: "5" }, query: { estado: "todos" } }, res);
+  assert.deepEqual(res.cuerpo, { items: [], total: 0 });
+
+  res = conCabeceras();
+  await m.reporte({ usuario: { id: "5" }, params: { id: "1" } }, res);
+  assert.equal(res.cabeceras["Content-Type"], "application/pdf");
+  assert.equal(res.cabeceras["Cache-Control"], "no-store");
+  assert.equal(res.cuerpo, pdf);
+
+  res = conCabeceras();
+  await m.verificacion({ usuario: { id: "5" }, params: { id: "1" }, body: { creditos: 180 } }, res);
+  assert.deepEqual(res.cuerpo, { estudiante: { id: "1", creditos: 180 } });
+});
+
+test("crearAuthRouter registra todas las rutas de autenticación y verificación de créditos", () => {
+  const mw = (req, res, next) => next();
+  const noop = async () => ({});
+  const router = crearAuthRouter({
+    autenticar: mw,
+    soloEstudiante: mw,
+    soloCoordinador: mw,
+    registrarUsuario: noop,
+    iniciarSesion: noop,
+    obtenerPerfil: noop,
+    actualizarPerfilAcademico: noop,
+    subirReporteNotas: noop,
+    listarEstudiantes: noop,
+    obtenerReporteNotas: noop,
+    verificarCreditos: noop
+  });
+
+  const rutas = router.stack
+    .filter((c) => c.route)
+    .map((c) => [Object.keys(c.route.methods)[0], c.route.path]);
+
+  assert.deepEqual(rutas, [
+    ["post", "/registro"],
+    ["post", "/login"],
+    ["get", "/yo"],
+    ["put", "/perfil-academico"],
+    ["put", "/reporte-notas"],
+    ["get", "/estudiantes"],
+    ["get", "/estudiantes/:id/reporte"],
+    ["put", "/estudiantes/:id/verificacion"]
+  ]);
 });

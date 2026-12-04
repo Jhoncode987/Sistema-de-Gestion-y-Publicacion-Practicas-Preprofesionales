@@ -4,7 +4,7 @@ const { CREDITOS_MINIMOS_PRACTICAS } = require("../../../compartido/normativa.cj
 function normalizar(texto) {
   return String(texto ?? "")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();

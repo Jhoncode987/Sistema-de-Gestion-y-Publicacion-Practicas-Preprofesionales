@@ -29,4 +29,9 @@ class ReglaDeNegocioError extends Error {
   }
 }
 
-module.exports = { AccesoDenegadoError, NoEncontradoError, DatosInvalidosError, ReglaDeNegocioError };
+module.exports = {
+  AccesoDenegadoError,
+  NoEncontradoError,
+  DatosInvalidosError,
+  ReglaDeNegocioError
+};

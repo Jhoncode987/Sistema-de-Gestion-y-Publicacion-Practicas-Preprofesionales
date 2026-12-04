@@ -3,7 +3,7 @@ const {
   NoEncontradoError,
   DatosInvalidosError,
   ReglaDeNegocioError
-} = require("../aplicacion/errores.cjs");
+} = require("../dominio/errores.cjs");
 
 function responderError(res, error, contexto) {
   if (error instanceof AccesoDenegadoError) {

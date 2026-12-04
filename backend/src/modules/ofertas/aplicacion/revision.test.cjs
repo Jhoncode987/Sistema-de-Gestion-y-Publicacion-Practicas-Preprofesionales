@@ -11,7 +11,7 @@ const {
   AccesoDenegadoError,
   NoEncontradoError,
   TransicionInvalidaError
-} = require("./errores.cjs");
+} = require("../dominio/errores.cjs");
 
 function entorno({ rol = "coordinador", empresa, oferta, actualizada = null } = {}) {
   const llamadas = [];

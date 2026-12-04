@@ -7,7 +7,7 @@ const {
   crearObtenerReporteNotas,
   crearVerificarCreditos
 } = require("./verificacion-creditos.cjs");
-const { AccesoDenegadoError, DatosInvalidosError, NoEncontradoError } = require("./errores.cjs");
+const { AccesoDenegadoError, DatosInvalidosError, NoEncontradoError } = require("../dominio/errores.cjs");
 
 const PDF = Buffer.from("%PDF-1.4 contenido de prueba");
 

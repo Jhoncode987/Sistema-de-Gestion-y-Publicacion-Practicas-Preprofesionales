@@ -1,8 +1,8 @@
 const test = require("../../../compartido/pruebas.cjs");
 const assert = require("node:assert/strict");
 
-const { hashearClave, verificarClave } = require("./claves.cjs");
-const { crearServicioTokens } = require("./tokens.cjs");
+const { hashearClave, verificarClave, crearServicioClaves } = require("../infraestructura/claves.cjs");
+const { crearServicioTokens } = require("../infraestructura/tokens.cjs");
 const { crearLimitadorIntentos } = require("./limitador-intentos.cjs");
 const {
   crearRegistrarUsuario,
@@ -16,9 +16,10 @@ const {
   CredencialesInvalidasError,
   DemasiadosIntentosError,
   CuentaDuplicadaError
-} = require("./errores.cjs");
+} = require("../dominio/errores.cjs");
 
 const SECRETO = "s".repeat(40);
+const claves = crearServicioClaves();
 
 function repositorioEnMemoria() {
   const filas = [];
@@ -120,7 +121,7 @@ test("exige un secreto largo", () => {
 test("registra estudiante: normaliza correo y nombre, y devuelve token sin hash", async () => {
   const repo = repositorioEnMemoria();
   const tokens = crearServicioTokens({ secreto: SECRETO });
-  const registrar = crearRegistrarUsuario({ usuariosRepository: repo, tokens });
+  const registrar = crearRegistrarUsuario({ usuariosRepository: repo, tokens, claves });
 
   const { usuario, token } = await registrar(estudiante);
 
@@ -201,7 +202,8 @@ test("un correo repetido es rechazado", async () => {
   const repo = repositorioEnMemoria();
   const registrar = crearRegistrarUsuario({
     usuariosRepository: repo,
-    tokens: crearServicioTokens({ secreto: SECRETO })
+    tokens: crearServicioTokens({ secreto: SECRETO }),
+    claves
   });
 
   await registrar(estudiante);
@@ -211,14 +213,14 @@ test("un correo repetido es rechazado", async () => {
 async function entornoLogin() {
   const repo = repositorioEnMemoria();
   const tokens = crearServicioTokens({ secreto: SECRETO });
-  await crearRegistrarUsuario({ usuariosRepository: repo, tokens })(estudiante);
+  await crearRegistrarUsuario({ usuariosRepository: repo, tokens, claves })(estudiante);
   const limitador = crearLimitadorIntentos({ maximo: 3 });
 
   return {
     repo,
     tokens,
     limitador,
-    iniciar: crearIniciarSesion({ usuariosRepository: repo, tokens, limitador })
+    iniciar: crearIniciarSesion({ usuariosRepository: repo, tokens, limitador, claves })
   };
 }
 
@@ -300,7 +302,7 @@ test("obtiene el perfil sin hash y devuelve null si no existe o está inactivo",
 
 test("crea coordinador solo con la función administrativa", async () => {
   const repo = repositorioEnMemoria();
-  const crear = crearCrearCoordinador({ usuariosRepository: repo });
+  const crear = crearCrearCoordinador({ usuariosRepository: repo, claves });
   const usuario = await crear({
     correo: "Coord@unsch.edu.pe",
     clave: "clave-segura-1",
@@ -312,13 +314,13 @@ test("crea coordinador solo con la función administrativa", async () => {
   await assert.rejects(crear({ correo: "x@y.pe", clave: "corta", nombre: "Ok" }), DatosInvalidosError);
 });
 
-const { validarPerfilAcademico } = require("./registrar-usuario.cjs");
+const { validarPerfilAcademico } = require("../dominio/usuario.cjs");
 const { crearActualizarPerfilAcademico } = require("./actualizar-perfil-academico.cjs");
-const { AccesoDenegadoError } = require("./errores.cjs");
+const { AccesoDenegadoError } = require("../dominio/errores.cjs");
 
 test("el registro del estudiante guarda su perfil académico normalizado", async () => {
   const repo = repositorioEnMemoria();
-  const registrar = crearRegistrarUsuario({ usuariosRepository: repo, tokens: crearServicioTokens({ secreto: SECRETO }) });
+  const registrar = crearRegistrarUsuario({ usuariosRepository: repo, tokens: crearServicioTokens({ secreto: SECRETO }), claves });
   const { usuario } = await registrar({ ...estudiante, carrera: "  Ingeniería   de Sistemas ", ciclo: "8" });
 
   assert.equal(usuario.carrera, "Ingeniería de Sistemas");

@@ -1,5 +1,5 @@
-const { AccesoDenegadoError } = require("./errores.cjs");
-const { validarPerfilAcademico } = require("./registrar-usuario.cjs");
+const { AccesoDenegadoError } = require("../dominio/errores.cjs");
+const { validarPerfilAcademico } = require("../dominio/usuario.cjs");
 
 function crearActualizarPerfilAcademico({ usuariosRepository }) {
   return async function actualizarPerfilAcademico(usuarioId, entrada) {

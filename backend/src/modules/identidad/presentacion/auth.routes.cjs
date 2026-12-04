@@ -7,7 +7,7 @@ const {
   DemasiadosIntentosError,
   AccesoDenegadoError,
   NoEncontradoError
-} = require("../aplicacion/errores.cjs");
+} = require("../dominio/errores.cjs");
 
 function responderError(res, error, contexto) {
   const conocidos = [

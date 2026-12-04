@@ -1,4 +1,4 @@
-const { MODALIDADES } = require("./listar-ofertas.cjs");
+const { MODALIDADES } = require("../dominio/oferta.cjs");
 
 // Valores que el portal ofrece en los filtros de búsqueda.
 function crearListarFiltros(ofertasRepository) {

@@ -11,8 +11,8 @@ const {
   crearAsignarAsesor,
   crearVerPostulacionesCoordinacion
 } = require("./postulaciones.cjs");
-const { evaluarElegibilidad, normalizar } = require("./elegibilidad.cjs");
-const { AccesoDenegadoError, NoEncontradoError, ReglaDeNegocioError } = require("./errores.cjs");
+const { evaluarElegibilidad, normalizar } = require("../dominio/elegibilidad.cjs");
+const { AccesoDenegadoError, NoEncontradoError, ReglaDeNegocioError } = require("../dominio/errores.cjs");
 
 const OFERTA = {
   id: "10", titulo: "Practicante de datos", empresa: "Demo SAC",

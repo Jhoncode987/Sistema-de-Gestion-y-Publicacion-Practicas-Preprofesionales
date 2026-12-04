@@ -2,7 +2,7 @@ const test = require("../../../compartido/pruebas.cjs");
 const assert = require("node:assert/strict");
 
 const { crearManejadores } = require("./coordinacion.manejadores.cjs");
-const { OfertaInvalidaError, AccesoDenegadoError, NoEncontradoError, TransicionInvalidaError } = require("../aplicacion/errores.cjs");
+const { OfertaInvalidaError, AccesoDenegadoError, NoEncontradoError, TransicionInvalidaError } = require("../dominio/errores.cjs");
 
 function respuestaFalsa() {
   return {

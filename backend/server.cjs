@@ -53,7 +53,8 @@ const {
 } = require("./src/modules/ofertas/presentacion/ofertas.routes.cjs");
 
 const { crearUsuariosRepository } = require("./src/modules/identidad/infraestructura/usuarios.repository.cjs");
-const { crearServicioTokens } = require("./src/modules/identidad/aplicacion/tokens.cjs");
+const { crearServicioClaves } = require("./src/modules/identidad/infraestructura/claves.cjs");
+const { crearServicioTokens } = require("./src/modules/identidad/infraestructura/tokens.cjs");
 const { crearLimitadorIntentos } = require("./src/modules/identidad/aplicacion/limitador-intentos.cjs");
 const { crearRegistrarUsuario } = require("./src/modules/identidad/aplicacion/registrar-usuario.cjs");
 const { crearIniciarSesion } = require("./src/modules/identidad/aplicacion/iniciar-sesion.cjs");
@@ -143,14 +144,16 @@ const ofertasRepository = crearOfertasRepository(pool);
 const listarOfertas = crearListarOfertas(ofertasRepository);
 const listarFiltros = crearListarFiltros(ofertasRepository);
 
-// Documentación OpenAPI/Swagger de la API (pública: solo describe las rutas).
+// Documentación OpenAPI/Swagger de la API (pública y offline con swagger-ui-dist).
 const documentacionApi = crearDocumentacionApi();
 app.get("/api-docs", (req, res) => res.redirect("/api-docs/"));
 app.get("/api-docs/", documentacionApi.pagina);
 app.get("/api-docs/openapi.yaml", documentacionApi.especificacion);
+app.use("/api-docs/", express.static(documentacionApi.directorioAssets, { index: false }));
 
 // Conectar las piezas del módulo Identidad.
 const usuariosRepository = crearUsuariosRepository(pool);
+const claves = crearServicioClaves();
 const tokens = crearServicioTokens({ secreto: process.env.JWT_SECRET });
 const limitador = crearLimitadorIntentos();
 const autenticar = crearAutenticar(tokens);
@@ -162,8 +165,8 @@ app.use(
     autenticar,
     soloEstudiante: requerirRol("estudiante"),
     soloCoordinador: requerirRol("coordinador"),
-    registrarUsuario: crearRegistrarUsuario({ usuariosRepository, tokens }),
-    iniciarSesion: crearIniciarSesion({ usuariosRepository, tokens, limitador }),
+    registrarUsuario: crearRegistrarUsuario({ usuariosRepository, tokens, claves }),
+    iniciarSesion: crearIniciarSesion({ usuariosRepository, tokens, limitador, claves }),
     obtenerPerfil,
     actualizarPerfilAcademico: crearActualizarPerfilAcademico({ usuariosRepository }),
     subirReporteNotas: crearSubirReporteNotas({ usuariosRepository }),

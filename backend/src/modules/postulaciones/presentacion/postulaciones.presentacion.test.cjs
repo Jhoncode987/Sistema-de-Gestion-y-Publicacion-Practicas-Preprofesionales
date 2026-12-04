@@ -2,7 +2,7 @@ const test = require("../../../compartido/pruebas.cjs");
 const assert = require("node:assert/strict");
 
 const { crearManejadores } = require("./postulaciones.manejadores.cjs");
-const { ReglaDeNegocioError, NoEncontradoError, AccesoDenegadoError } = require("../aplicacion/errores.cjs");
+const { ReglaDeNegocioError, NoEncontradoError, AccesoDenegadoError } = require("../dominio/errores.cjs");
 
 function res() {
   return { codigo: 200, cuerpo: null, status(c) { this.codigo = c; return this; }, json(c) { this.cuerpo = c; return this; } };

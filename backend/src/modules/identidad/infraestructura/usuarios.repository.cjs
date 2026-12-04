@@ -1,4 +1,4 @@
-const { CuentaDuplicadaError } = require("../aplicacion/errores.cjs");
+const { CuentaDuplicadaError } = require("../dominio/errores.cjs");
 
 const COLUMNAS_PUBLICAS = `
     id::text AS id, correo, rol, nombre,

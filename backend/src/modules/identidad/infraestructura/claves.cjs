@@ -6,7 +6,7 @@ const scrypt = promisify(crypto.scrypt);
 const N = 16384;
 const LONGITUD = 64;
 
-// Formato guardado: scrypt$N$sal$hash (sal y hash en base64).
+// Adaptador criptográfico de claves (infraestructura): scrypt$N$sal$hash.
 async function hashearClave(clave) {
   const sal = crypto.randomBytes(16);
   const hash = await scrypt(clave, sal, LONGITUD, { N });
@@ -34,4 +34,8 @@ async function verificarClave(clave, guardado) {
   return crypto.timingSafeEqual(calculado, esperado);
 }
 
-module.exports = { hashearClave, verificarClave };
+function crearServicioClaves() {
+  return { hashearClave, verificarClave };
+}
+
+module.exports = { hashearClave, verificarClave, crearServicioClaves };

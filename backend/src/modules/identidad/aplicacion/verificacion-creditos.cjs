@@ -1,8 +1,15 @@
-const { AccesoDenegadoError, DatosInvalidosError, NoEncontradoError } = require("./errores.cjs");
+const {
+  AccesoDenegadoError,
+  DatosInvalidosError,
+  NoEncontradoError
+} = require("../dominio/errores.cjs");
+const {
+  FILTROS_ESTUDIANTES,
+  validarReportePdf,
+  validarCreditosVerificados
+} = require("../dominio/usuario.cjs");
 
-const TAMANO_MAXIMO = 2 * 1024 * 1024;
 const TAMANO_PAGINA = 20;
-const FILTROS = ["pendientes", "verificados", "todos"];
 const ID = /^\d{1,18}$/;
 
 // El rol se comprueba contra la base, no solo contra el token.
@@ -28,20 +35,9 @@ function validarId(valor) {
 function crearSubirReporteNotas({ usuariosRepository }) {
   return async function subirReporteNotas(usuarioId, contenido) {
     const estudiante = await exigirRol(usuariosRepository, usuarioId, "estudiante");
+    const pdf = validarReportePdf(contenido);
 
-    if (!Buffer.isBuffer(contenido) || contenido.length === 0) {
-      throw new DatosInvalidosError("Adjunta tu reporte de notas en formato PDF");
-    }
-
-    if (contenido.length > TAMANO_MAXIMO) {
-      throw new DatosInvalidosError("El archivo no puede superar 2 MB");
-    }
-
-    if (contenido.subarray(0, 5).toString("latin1") !== "%PDF-") {
-      throw new DatosInvalidosError("El archivo debe ser un PDF");
-    }
-
-    await usuariosRepository.guardarReporte(estudiante.id, contenido);
+    await usuariosRepository.guardarReporte(estudiante.id, pdf);
 
     return { subido: true };
   };
@@ -53,7 +49,7 @@ function crearListarEstudiantes({ usuariosRepository }) {
 
     const estado = consulta.estado === undefined || consulta.estado === "" ? "pendientes" : consulta.estado;
 
-    if (!FILTROS.includes(estado)) {
+    if (!FILTROS_ESTUDIANTES.includes(estado)) {
       throw new DatosInvalidosError("El filtro indicado no es válido");
     }
 
@@ -108,11 +104,7 @@ function crearVerificarCreditos({ usuariosRepository }) {
   return async function verificarCreditos(coordinadorId, estudianteId, entrada) {
     const coordinador = await exigirRol(usuariosRepository, coordinadorId, "coordinador");
     const id = validarId(estudianteId);
-    const creditos = entrada?.creditos;
-
-    if (!Number.isInteger(creditos) || creditos < 0 || creditos > 250) {
-      throw new DatosInvalidosError("Los créditos deben ser un número entero entre 0 y 250");
-    }
+    const creditos = validarCreditosVerificados(entrada?.creditos);
 
     const actualizado = await usuariosRepository.verificarCreditos({
       id,

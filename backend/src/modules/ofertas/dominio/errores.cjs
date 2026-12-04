@@ -1,3 +1,10 @@
+class ConsultaInvalidaError extends Error {
+  constructor(mensaje) {
+    super(mensaje);
+    this.name = "ConsultaInvalidaError";
+  }
+}
+
 class OfertaInvalidaError extends Error {
   constructor(mensaje) {
     super(mensaje);
@@ -36,6 +43,7 @@ class TransicionInvalidaError extends Error {
 }
 
 module.exports = {
+  ConsultaInvalidaError,
   OfertaInvalidaError,
   AccesoDenegadoError,
   RucEnUsoError,

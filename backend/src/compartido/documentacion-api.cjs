@@ -1,20 +1,19 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const VERSION_SWAGGER_UI = "5";
+const DIRECTORIO_SWAGGER_UI = path.dirname(require.resolve("swagger-ui-dist/package.json"));
 
-// Página de Swagger UI. Carga la interfaz desde un CDN para no añadir dependencias
-// al backend; la especificación se sirve desde el propio servidor.
+// Página de Swagger UI servida 100% en local usando swagger-ui-dist (funciona offline).
 const PAGINA = `<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <title>API de Prácticas Preprofesionales UNSCH</title>
-    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@${VERSION_SWAGGER_UI}/swagger-ui.css" />
+    <link rel="stylesheet" href="swagger-ui.css" />
   </head>
   <body>
     <div id="swagger-ui"></div>
-    <script src="https://unpkg.com/swagger-ui-dist@${VERSION_SWAGGER_UI}/swagger-ui-bundle.js"></script>
+    <script src="swagger-ui-bundle.js"></script>
     <script>
       window.ui = SwaggerUIBundle({ url: "openapi.yaml", dom_id: "#swagger-ui" });
     </script>
@@ -27,6 +26,8 @@ function crearDocumentacionApi({ archivo = path.join(__dirname, "..", "..", "ope
   const especificacion = fs.readFileSync(archivo, "utf8");
 
   return {
+    directorioAssets: DIRECTORIO_SWAGGER_UI,
+
     pagina(req, res) {
       res.set("Content-Type", "text/html; charset=utf-8");
       res.send(PAGINA);

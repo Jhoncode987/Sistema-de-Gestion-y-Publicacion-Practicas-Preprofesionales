@@ -7,7 +7,7 @@ const path = require("node:path");
 
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
-const { crearServicioTokens } = require("../src/modules/identidad/aplicacion/tokens.cjs");
+const { crearServicioTokens } = require("../src/modules/identidad/infraestructura/tokens.cjs");
 
 const entrada = path.join(__dirname, "k6", "datos", "ids-estudiantes.txt");
 const salida = path.join(__dirname, "k6", "datos", "tokens.json");

@@ -7,7 +7,7 @@ const {
   validarOferta,
   hoyEnLima
 } = require("./publicar-oferta.cjs");
-const { OfertaInvalidaError, AccesoDenegadoError, RucEnUsoError } = require("./errores.cjs");
+const { OfertaInvalidaError, AccesoDenegadoError, RucEnUsoError } = require("../dominio/errores.cjs");
 
 // 2026-11-12 22:30 en Lima = 2026-11-13 03:30 UTC: "hoy" en Perú sigue siendo el 12.
 const AHORA = Date.UTC(2026, 10, 13, 3, 30);
@@ -171,7 +171,7 @@ test("lista las ofertas de la propia empresa con su estado de validación", asyn
 });
 
 const { crearCerrarMiOferta } = require("./publicar-oferta.cjs");
-const { NoEncontradoError, TransicionInvalidaError } = require("./errores.cjs");
+const { NoEncontradoError, TransicionInvalidaError } = require("../dominio/errores.cjs");
 
 function entornoCierre({ cerrada = null, propia = null, perfil } = {}) {
   const e = entorno({ perfil });

@@ -6,6 +6,7 @@ require("dotenv").config({ path: require("node:path").join(__dirname, "..", ".en
 
 const { Pool } = require("pg");
 const { crearUsuariosRepository } = require("../src/modules/identidad/infraestructura/usuarios.repository.cjs");
+const { crearServicioClaves } = require("../src/modules/identidad/infraestructura/claves.cjs");
 const { crearCrearCoordinador } = require("../src/modules/identidad/aplicacion/registrar-usuario.cjs");
 
 async function principal() {
@@ -22,7 +23,8 @@ async function principal() {
 
   try {
     const crear = crearCrearCoordinador({
-      usuariosRepository: crearUsuariosRepository(pool)
+      usuariosRepository: crearUsuariosRepository(pool),
+      claves: crearServicioClaves()
     });
     const usuario = await crear({ correo, nombre, clave });
 

@@ -1,4 +1,4 @@
-const { RucEnUsoError } = require("../aplicacion/errores.cjs");
+const { RucEnUsoError } = require("../dominio/errores.cjs");
 
 const COLUMNAS_OFERTA = `
   o.id, e.razon_social AS empresa, o.titulo, o.descripcion, o.carrera,

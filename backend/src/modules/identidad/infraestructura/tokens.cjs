@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 
-// JWT HS256 mínimo, sin dependencias externas.
+// Adaptador de tokens JWT HS256 (infraestructura), sin dependencias externas.
 const DURACION_SEGUNDOS = 8 * 60 * 60;
 
 function base64url(datos) {

@@ -1,11 +1,11 @@
-const { ConsultaInvalidaError } = require("../aplicacion/listar-ofertas.cjs");
 const {
+  ConsultaInvalidaError,
   OfertaInvalidaError,
   AccesoDenegadoError,
   RucEnUsoError,
   NoEncontradoError,
   TransicionInvalidaError
-} = require("../aplicacion/errores.cjs");
+} = require("../dominio/errores.cjs");
 
 // Traduce los errores del módulo a { codigo, mensaje } sin filtrar detalles internos.
 function responderError(res, error, contexto) {

@@ -1,12 +1,11 @@
 const {
   CredencialesInvalidasError,
   DemasiadosIntentosError
-} = require("./errores.cjs");
-const { hashearClave, verificarClave } = require("./claves.cjs");
+} = require("../dominio/errores.cjs");
 
-function crearIniciarSesion({ usuariosRepository, tokens, limitador }) {
+function crearIniciarSesion({ usuariosRepository, tokens, limitador, claves }) {
   // Hash falso para gastar el mismo tiempo cuando el correo no existe.
-  const hashFalso = hashearClave("clave-falsa-para-igualar-tiempos");
+  const hashFalso = claves.hashearClave("clave-falsa-para-igualar-tiempos");
 
   return async function iniciarSesion(entrada) {
     const correo =
@@ -18,7 +17,7 @@ function crearIniciarSesion({ usuariosRepository, tokens, limitador }) {
     }
 
     const registro = correo ? await usuariosRepository.buscarPorCorreo(correo) : null;
-    const correcta = await verificarClave(
+    const correcta = await claves.verificarClave(
       clave,
       registro ? registro.hashClave : await hashFalso
     );
