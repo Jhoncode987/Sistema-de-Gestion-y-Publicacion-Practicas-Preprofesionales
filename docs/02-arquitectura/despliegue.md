@@ -29,7 +29,7 @@ Cada push a la rama `main` vuelve a desplegar Vercel y Render automáticamente.
 ## Primera puesta en marcha
 
 1. **Neon:** crear el proyecto (PostgreSQL 18, región US East 1) y copiar la cadena de conexión.
-2. **Migraciones:** ejecutar en orden `backend/migrations/001` a `009` con `psql <cadena> -f <archivo>`.
+2. **Migraciones:** ejecutar en orden `backend/migrations/001` a `012` con `psql <cadena> -f <archivo>`.
 3. **Coordinador:** `DATABASE_URL=<cadena> COORDINADOR_CLAVE=<clave> node backend/scripts/crear-coordinador.cjs <correo> "<nombre>"`.
 4. **Render:** Web Service sobre el repositorio, `Root Directory = backend`, build `npm install`, start `npm start`, con las variables anteriores.
 5. **Vercel:** importar el repositorio como proyecto único con `Root Directory = frontend` y la variable `VITE_API_URL`.

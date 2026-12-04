@@ -8,7 +8,8 @@
 - Estudiantes: ofertas con filtros y paginación, perfil académico, postulación con elegibilidad (carrera, ciclo y créditos), historial y retiro.
 - Control de vacantes con candado por oferta y por estudiante: nunca se acepta a más personas que vacantes ni a un estudiante en dos prácticas; al llenarse las vacantes la oferta se cierra sola.
 - Las ofertas nunca se eliminan (trazabilidad); solo se cierran.
-- Pruebas automáticas (89) y verificación contra PostgreSQL real, incluidas pruebas de concurrencia.
+- Arquitectura limpia con las cuatro capas (`dominio`, `aplicacion`, `infraestructura`, `presentacion`) en los tres módulos núcleo (`identidad`, `ofertas`, `postulaciones`), puertos criptográficos inyectados y documentación OpenAPI 3 / Swagger UI offline (`/api-docs`).
+- Pruebas automatizadas en Jest (**18 suites, 112 pruebas, 92,68 % de cobertura de líneas**), validación de atributos de calidad con k6 (incluyendo estrés hasta 2 000 VUs), matriz de seguridad EQ-03 (`50/50` denegados, `25/25` autorizados) y análisis `EXPLAIN ANALYZE` en PostgreSQL 18.6.
 
 ## Limitaciones conocidas
 

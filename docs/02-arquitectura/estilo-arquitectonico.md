@@ -138,4 +138,4 @@ En el diagrama, las flechas entre módulos son llamadas por contratos en memoria
 
 Los flujos de candidato, empresa, aviso y postulación orientan la interfaz y las operaciones de nuestra API REST. El [C2](diagramas-c4/diagramas-c4.md) muestra esa correspondencia funcional y [API REST](api-rest.md) detalla nuestras rutas propuestas. No se atribuye este monolito ni PostgreSQL a la implementación interna de Bumeran.
 
-Los tres atributos priorizados son AC01 Rendimiento, AC02 Seguridad y AC03 Mantenibilidad. La carga objetivo es 20 y 25 usuarios simultáneos y las mediciones siguen pendientes.
+Los tres atributos priorizados son AC01 Rendimiento, AC02 Seguridad y AC03 Mantenibilidad. La carga objetivo es 20 y 25 usuarios simultáneos (más estrés progresivo hasta 2 000 VUs), ejecutados y documentados en [`docs/05-validacion/informe-validacion.md`](../05-validacion/informe-validacion.md).

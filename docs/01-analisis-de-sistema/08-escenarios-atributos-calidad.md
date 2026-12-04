@@ -1,6 +1,6 @@
 # Escenarios de atributos de calidad
 
-Se priorizan AC01 Rendimiento, AC02 Seguridad y AC03 Mantenibilidad. La indicación **20 a 25 se interpreta como usuarios simultáneos**, no como número de escenarios. Todos los valores son objetivos propuestos, no resultados.
+Se priorizan AC01 Rendimiento, AC02 Seguridad y AC03 Mantenibilidad. La indicación **20 a 25 se interpreta como usuarios simultáneos**, no como número de escenarios. Los umbrales son los objetivos definidos en Sprint 1 y **validados en Sprint 2** en [`docs/05-validacion/informe-validacion.md`](../05-validacion/informe-validacion.md).
 
 ## Protocolo reproducible de carga
 
@@ -22,7 +22,7 @@ Se priorizan AC01 Rendimiento, AC02 Seguridad y AC03 Mantenibilidad. La indicaci
 | Respuesta | Resultados vigentes, publicados y compatibles con carrera/ciclo del estudiante. |
 | Medida | En cada ejecución: p95 ≤ 2 segundos, fallos < 1 % y cero ofertas incompatibles/no publicadas en las respuestas comprobadas. |
 | Verificación | Guardar script, semilla y métricas; contrastar filtros y paginación. |
-| Estado | Pendiente de implementación y ejecución. |
+| Estado | **Ejecutado y cumplido en Sprint 2** (20 VUs: p95 = 4,31 ms; 25 VUs: p95 = 4,43 ms; 0 % fallos; 0 ofertas incorrectas). Ver [`informe-validacion.md`](../05-validacion/informe-validacion.md). |
 
 ## EQ-02 — AC01 Rendimiento: postulación
 
@@ -35,7 +35,7 @@ Se priorizan AC01 Rendimiento, AC02 Seguridad y AC03 Mantenibilidad. La indicaci
 | Respuesta | Registra candidatura y aviso interno; devuelve 201. |
 | Medida | En cada ejecución: p95 ≤ 3 segundos y fallos < 1 % para solicitudes válidas. |
 | Verificación | Contrastar respuestas y filas. Ejecutar aparte una ráfaga de 25 solicitudes simultáneas de una misma cuenta a la misma oferta: exactamente 1 fila, 1 respuesta 201 y 24 respuestas 409, sin 5xx. |
-| Estado | Pendiente de implementación y ejecución. |
+| Estado | **Ejecutado y cumplido en Sprint 2** (20 VUs: p95 = 73,42 ms; 25 VUs: p95 = 74,32 ms; 0 % fallos; ráfaga: 1×201, 24×409, 0×5xx, 1 fila). Ver [`informe-validacion.md`](../05-validacion/informe-validacion.md). |
 
 Los 409 de duplicidad esperados se registran aparte y no se mezclan con la medición de solicitudes válidas. La restricción única estudiante–oferta es obligatoria para RF05.
 
@@ -50,7 +50,7 @@ Los 409 de duplicidad esperados se registran aparte y no se mezclan con la medic
 | Respuesta | 401 sin credenciales válidas; 403 con identidad sin permiso; respuesta 2xx prevista para los controles válidos. No filtrar datos ni cambiar recursos en accesos denegados. |
 | Medida | 50/50 accesos inválidos rechazados, cero datos protegidos expuestos y cero escrituras indebidas; 25/25 controles válidos exitosos. |
 | Verificación | Versionar matriz con ID de caso, cuenta, rol, recurso, ámbito, estado previo y resultado esperado/obtenido. Comparar datos antes/después. |
-| Estado | Pendiente de definir cada caso y ejecutar. |
+| Estado | **Ejecutado y cumplido en alcance Sprint 2** (50/50 denegados, 25/25 autorizados, 0 fugas, 0 escrituras indebidas; adaptado a 5 cuentas y 3 roles implementados). Ver [`informe-validacion.md`](../05-validacion/informe-validacion.md). |
 
 La matriz debe cubrir consulta de postulaciones ajenas, edición de ofertas de otra empresa, autoaprobación de empresa/oferta, acceso a otra escuela, exportación sin permiso y modificación de roles sin autorización.
 
@@ -65,7 +65,7 @@ La matriz debe cubrir consulta de postulaciones ajenas, edición de ofertas de o
 | Respuesta | El cambio queda en el adaptador y sus pruebas; no altera dominio, casos de uso, controladores ni otros módulos. |
 | Medida | Cero archivos de producción modificados fuera de infraestructura de Postulaciones; 100 % de las pruebas previamente aprobadas de contratos y regresión siguen pasando. |
 | Verificación | Revisar diff y resultados antes/después: consulta, guardado, conflicto de unicidad y error de persistencia. |
-| Estado | Pendiente de implementación y pruebas. |
+| Estado | **Ejecutado y cumplido en Sprint 2** (0 archivos modificados fuera de infraestructura; 112 pruebas Jest con regresión de adaptadores). Ver [`informe-validacion.md`](../05-validacion/informe-validacion.md). |
 
 La mantenibilidad se mide por alcance del cambio y regresión; no requiere inventar usuarios concurrentes.
 

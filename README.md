@@ -22,7 +22,14 @@ La documentación del proyecto se organiza en `docs/` y los ejemplos tecnológic
 - [Enfoque de Clean Architecture](docs/02-arquitectura/enfoque/enfoque-arquitectonico.md)
 - [Decisiones arquitectónicas (ADR)](docs/02-arquitectura/decisiones-arquitectonicas.md)
 - [Diagramas C4](docs/02-arquitectura/diagramas-c4/diagramas-c4.md)
+- [Análisis de base de datos y estrategia de caché](docs/02-arquitectura/analisis-base-de-datos-y-cache.md)
+- [Principios SOLID y patrones de diseño](docs/02-arquitectura/solid-y-patrones.md)
+- [Despliegue](docs/02-arquitectura/despliegue.md)
+- [Estado del sistema y trabajo futuro](docs/02-arquitectura/estado-y-trabajo-futuro.md)
 - [Diseño interno](docs/03-diseno-de-software/diseno-interno/01-diseno-interno.md)
+- [Especificaciones SDD (Sprint 2)](docs/04-especificaciones-sdd/especificaciones.md)
+- [Informe de validación de atributos de calidad (Sprint 2)](docs/05-validacion/informe-validacion.md)
+- [Matriz de trazabilidad Sprint 1 vs. Sprint 2](docs/05-validacion/matriz-trazabilidad.md)
 - [Ejemplos tecnológicos de Clean Architecture](tecnologia/clean-architecture/README.md)
 
 ## Tecnología
@@ -56,11 +63,10 @@ La decisión está registrada en el [ADR-006](docs/02-arquitectura/decisiones-ar
    cd backend
    cp .env.example .env     # completa los datos de tu PostgreSQL y JWT_SECRET
    npm install
-   npm start          # o npm run dev para reiniciar al guardar
-   npm install        # instala también Jest (herramienta de pruebas)
-   npm test           # pruebas automáticas con Jest (no necesitan la base de datos)
+   npm start                # o npm run dev para reiniciar al guardar
+   npm test                 # pruebas automáticas con Jest (no necesitan la base de datos)
    npm run test:cobertura   # igual, con reporte de cobertura en backend/coverage
-   # Documentación de la API (Swagger UI): http://localhost:3000/api-docs
+   # Documentación de la API (Swagger UI offline): http://localhost:3000/api-docs
    ```
    Comprueba que responde en `http://localhost:3000/api/v1/salud`.
 
@@ -82,4 +88,4 @@ La decisión está registrada en el [ADR-006](docs/02-arquitectura/decisiones-ar
    Abre `http://localhost:5173`. Vite redirige `/api` al backend.
 
 ## Estado
-Los documentos describen una propuesta arquitectónica. Los diagramas de arquitectura inicial y estilo se conservan con los siete módulos explicados. Se priorizan tres atributos (rendimiento, seguridad y mantenibilidad) y pruebas con 20 y 25 usuarios simultáneos. Hay una primera implementación ejecutable: el listado de ofertas con filtros y paginación, el registro e inicio de sesión con roles y el panel de empresa para publicar ofertas y el panel del coordinador para validarlas (backend en Express y portal en React, sobre PostgreSQL). Las pruebas automatizadas corren con Jest y en GitHub Actions; las pruebas de carga con k6 están en `backend/pruebas`. Los resultados de prueba se registran en la carpeta de evidencias a medida que se ejecutan.
+Primera versión funcional completa del **Sprint 2** desplegable y validada. Los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`) están implementados sobre el monolito modular con las cuatro capas de Clean Architecture (`dominio`, `aplicacion`, `infraestructura` y `presentacion`), API REST documentada en OpenAPI 3 / Swagger UI offline (`/api-docs`) y portal web en React 19 sobre PostgreSQL. Las pruebas automatizadas comprenden **18 suites y 112 pruebas en Jest** (**92,68 % de cobertura de líneas**) ejecutadas en GitHub Actions (incluyendo `oxlint` y compilación del frontend). Los escenarios de atributos de calidad (**EQ-01**, **EQ-02**, ráfaga de 25, estrés hasta **2 000 VUs**, **EQ-03** de seguridad, **EQ-04** de mantenibilidad y `EXPLAIN ANALYZE` de PostgreSQL) están ejecutados y documentados en [`docs/05-validacion/informe-validacion.md`](docs/05-validacion/informe-validacion.md) y [`docs/05-validacion/matriz-trazabilidad.md`](docs/05-validacion/matriz-trazabilidad.md). Los cuatro módulos restantes (Convenios, Notificaciones, Integración Académica con SIGA y Reportes/Auditoría) quedan documentados como alcance del Sprint 3.

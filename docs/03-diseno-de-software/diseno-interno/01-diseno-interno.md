@@ -1,6 +1,6 @@
 # Diseño interno del sistema de prácticas preprofesionales UNSCH
 
-**Estado:** propuesta de diseño para el Sprint 01. Este documento describe responsabilidades, interfaces y flujos previstos; no afirma que todas estas clases o módulos estén implementados: hasta ahora solo existe el listado de ofertas del módulo Ofertas. Los nombres son conceptuales y podrán ajustarse durante la implementación sobre el stack definido en el ADR-006 (Node.js y Express).
+**Estado:** diseño interno definido en el Sprint 1 y concretado en el Sprint 2 sobre Node.js + Express 5 + PostgreSQL (ADR-006) para los módulos `identidad`, `ofertas` y `postulaciones`, con las cuatro capas de Clean Architecture (`dominio`, `aplicacion`, `infraestructura`, `presentacion`). Los módulos Convenios, Notificaciones, Integración Académica (SIGA) y Reportes/Auditoría quedan como alcance del Sprint 3 (ver [matriz de trazabilidad](../../05-validacion/matriz-trazabilidad.md)).
 
 ## 1. Propósito y alcance
 

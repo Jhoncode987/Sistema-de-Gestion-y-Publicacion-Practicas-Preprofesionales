@@ -18,7 +18,7 @@ Este documento registra las decisiones principales para el Sistema Web para la G
 
 ## ADR-002 — Clean Architecture dentro del monolito modular
 
-- **Estado:** Seleccionado como enfoque interno propuesto.
+- **Estado:** Aceptado e implementado en los tres módulos núcleo (`identidad`, `ofertas`, `postulaciones`).
 - **Contexto:** La evolución de los flujos de ofertas, postulaciones y convenios no debe acoplar las reglas del negocio a la interfaz web, al framework backend ni a la persistencia.
 - **Drivers relacionados:** DA06 — Mantenibilidad; DA04 — Evolución modular. Atributo AC03.
 - **Decisión:** Organizar el código con Dominio, Aplicación, Presentación e Infraestructura, conservando módulos de negocio identificables dentro de la misma aplicación. Las dependencias del código apuntan hacia el dominio y los casos de uso.
@@ -64,18 +64,18 @@ Este documento registra las decisiones principales para el Sistema Web para la G
 
 ## ADR-006 — Stack tecnológico: Node.js, Express, React y PostgreSQL
 
-- **Estado:** seleccionado; implementado parcialmente (listado de ofertas).
+- **Estado:** Aceptado e implementado (módulos `identidad`, `ofertas` y `postulaciones`, portal React y 112 pruebas automatizadas en Jest).
 - **Contexto:** la propuesta inicial dejaba pendiente el lenguaje y framework del backend. Para comenzar la implementación se necesitaba confirmar el stack, con un equipo pequeño y una infraestructura de bajo costo (RC04).
 - **Drivers relacionados:** DA04 — Evolución modular; DA05 — Comunicación estandarizada mediante API REST; DA06 — Mantenibilidad; RC04.
 - **Decisión:**
-  - **Backend:** Node.js con Express 5, módulos CommonJS (`.cjs`), acceso a PostgreSQL con el cliente `pg` mediante SQL explícito (sin ORM) y configuración por variables de entorno (`dotenv`).
+  - **Backend:** Node.js con Express 5, módulos CommonJS (`.cjs`), acceso a PostgreSQL con el cliente `pg` mediante SQL explícito (sin ORM), documentación OpenAPI/Swagger offline (`swagger-ui-dist`) y configuración por variables de entorno (`dotenv`).
   - **Frontend:** React 19 con Vite, que consume la API REST bajo el prefijo `/api/v1`.
-  - **Persistencia:** PostgreSQL con un esquema por módulo (hoy `ofertas`) y migraciones SQL versionadas en `backend/migrations`.
+  - **Persistencia:** PostgreSQL con un esquema por módulo (`identidad`, `ofertas` y `postulaciones`) y migraciones SQL versionadas en `backend/migrations` (`001`–`012`).
   - **Estructura del código:** `backend/src/modules/<modulo>/{dominio,aplicacion,infraestructura,presentacion}`, con el ensamblaje de dependencias en `backend/server.cjs`.
 - **Alternativas consideradas:** frameworks con más estructura impuesta (por ejemplo NestJS o Spring Boot) y el uso de un ORM; se descartan por añadir más estructura y curva de aprendizaje de la que necesita un monolito de este tamaño.
 - **Consecuencias positivas:** un solo lenguaje en frontend y backend; despliegue simple de una sola aplicación; el SQL es visible, lo que facilita revisar las restricciones de integridad (por ejemplo la unicidad de RF05).
-- **Costes y riesgos:** Express no impone estructura, por lo que los límites entre módulos y la regla de dependencias se mantienen por convención y revisión; sin ORM, el mapeo de datos y las migraciones son manuales; aún no existen pruebas automatizadas.
-- **Criterio de validación:** cada módulo respeta la estructura de carpetas; la capa de aplicación no importa `express` ni `pg`; los casos de uso se prueban con un repositorio simulado (pendiente).
+- **Costes y riesgos:** Express no impone estructura, por lo que los límites entre módulos y la regla de dependencias se mantienen por convención y revisión; sin ORM, el mapeo de datos y las migraciones son manuales.
+- **Criterio de validación:** cada módulo respeta la estructura de 4 capas; ni `dominio` ni `aplicacion` importan `express`, `pg` ni `node:crypto`; los casos de uso y adaptadores están cubiertos por 112 pruebas automatizadas en Jest (**92,68 % líneas**) ejecutadas en GitHub Actions.
 
 ## ADR-007 — Bumeran como referencia funcional, sin integración
 

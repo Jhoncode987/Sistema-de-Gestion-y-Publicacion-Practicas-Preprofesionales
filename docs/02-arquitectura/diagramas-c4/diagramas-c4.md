@@ -1,6 +1,6 @@
 # Diagramas C4 — Sistema de Prácticas Preprofesionales UNSCH
 
-**Estado:** propuesta arquitectónica para el Sprint 01. Los diagramas describen el diseño previsto, no una implementación ya desplegada.
+**Estado:** arquitectura base del Sprint 1 actualizada al cierre del Sprint 2. Los diagramas describen la vista completa de los siete módulos; los tres módulos núcleo (`identidad`, `ofertas` y `postulaciones`) ya están implementados, desplegados y validados (ver [matriz de trazabilidad](../../05-validacion/matriz-trazabilidad.md)).
 
 ## Convenciones y trazabilidad
 
@@ -90,9 +90,9 @@ Las reglas de aprobación del coordinador, verificación académica y convenio s
 
 | Contenedor | Responsabilidad | Origen / justificación |
 |---|---|---|
-| Portal web React | Interfaz para cada tipo de usuario; presenta ofertas, formularios y estados. | DA01, DA05 y RF01–RF10. React con Vite, confirmado en el ADR-006; hoy solo implementa el listado de ofertas. |
-| Backend / API REST | Autorización, reglas de negocio, casos de uso y contratos HTTP. | RF01–RF10, DA01, DA04 y DA05. |
-| PostgreSQL | Persistir usuarios, ofertas, postulaciones, convenios y auditoría. | RF01–RF10; motor confirmado en el ADR-003; hoy existen las tablas de empresas y ofertas. |
+| Portal web React | Interfaz para cada tipo de usuario; presenta ofertas, formularios y estados. | DA01, DA05 y RF01–RF10. React 19 con Vite, confirmado en el ADR-006; implementado para estudiante, empresa y coordinador. |
+| Backend / API REST | Autorización, reglas de negocio, casos de uso y contratos HTTP. | RF01–RF10, DA01, DA04 y DA05. Express 5 con Clean Architecture en 4 capas (`identidad`, `ofertas`, `postulaciones`). |
+| PostgreSQL | Persistir usuarios, ofertas, postulaciones, convenios y auditoría. | RF01–RF10; motor confirmado en el ADR-003; implementados los esquemas `identidad`, `ofertas` y `postulaciones` (migraciones `001`–`012`). |
 | SIGA externo | Proveer información académica para validar elegibilidad, si existe acceso autorizado. | RF04, RC02, DA03. |
 
 ### Módulos lógicos dentro del backend

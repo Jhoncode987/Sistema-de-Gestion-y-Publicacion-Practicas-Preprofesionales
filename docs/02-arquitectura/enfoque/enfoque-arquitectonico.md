@@ -89,9 +89,16 @@ Las comprobaciones críticas —por ejemplo, no postular dos veces a la misma of
 - Las pruebas cubren elegibilidad, duplicidad de postulaciones y transiciones de estado.
 - Los módulos no acceden directamente a detalles internos de otros módulos.
 
-## 10. Alcance de esta propuesta
+## 10. Estado de implementación (Sprint 2)
 
-Este documento define una guía de organización arquitectónica. Hasta ahora solo el módulo Ofertas tiene código (`backend/src/modules/ofertas`), con las capas de presentación, aplicación e infraestructura; la capa de dominio y los demás módulos están pendientes. Las reglas "publicada, empresa aprobada y vigente" viven hoy en la consulta SQL del repositorio y deben pasar al dominio cuando se implementen la publicación y la validación de ofertas. El ejemplo real está en [tecnologia/clean-architecture](../../../tecnologia/clean-architecture/README.md).
+Los tres módulos núcleo del Sprint 2 (**Identidad**, **Ofertas** y **Postulaciones**) están implementados en `backend/src/modules/{identidad,ofertas,postulaciones}` con las **cuatro capas** de Clean Architecture: `dominio/`, `aplicacion/`, `infraestructura/` y `presentacion/`.
+
+- `dominio/` concentra las reglas puras, invariantes, validaciones y errores de dominio sin dependencias externas (`express`, `pg`, `node:crypto`).
+- `aplicacion/` coordina casos de uso mediante fábricas con inyección de dependencias y contratos/puertos.
+- `infraestructura/` implementa los repositorios PostgreSQL y los adaptadores criptográficos (`claves.cjs`, `tokens.cjs`).
+- `presentacion/` expone rutas y manejadores HTTP puros ensamblados en `backend/server.cjs`.
+
+Los cuatro módulos restantes (Convenios, Notificaciones, Integración Académica con SIGA y Reportes/Auditoría) quedan diferidos a Sprint 3 (ver [matriz de trazabilidad](../../05-validacion/matriz-trazabilidad.md)). El ejemplo detallado del código real está en [tecnologia/clean-architecture](../../../tecnologia/clean-architecture/README.md).
 ## Límites entre los siete módulos originales
 
 El perfil empresarial se mantiene como subfunción de Ofertas y el seguimiento de práctica como subfunción de Convenios. Postulaciones consulta requisitos a través del contrato público ConsultaOfertas, implementado por la fachada del módulo Ofertas; no implementa un repositorio SQL para leer tablas ajenas.
