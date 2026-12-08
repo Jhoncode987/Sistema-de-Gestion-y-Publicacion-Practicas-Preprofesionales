@@ -6,7 +6,7 @@ La aplicación se encuentra integrada y desplegada públicamente sobre **HTTPS**
 
 | Componente | Plataforma | Enlace directo |
 |---|---|---|
-| **Portal Web (Frontend)** | Vercel (Plan Hobby · CDN Global) | [`https://practicas-unsch.vercel.app`](https://practicas-unsch.vercel.app) |
+| **Portal Web (Frontend)** | Vercel (Plan Hobby · CDN Global · Dominio propio HTTPS) | [`https://www.practicasunsch.online`](https://www.practicasunsch.online) *(respaldo Vercel: [`https://practicas-unsch.vercel.app`](https://practicas-unsch.vercel.app))* |
 | **API REST (Salud del servicio)** | Render (Web Service · Plan Free · US East) | [`https://practicas-unsch-api.onrender.com/api/v1/salud`](https://practicas-unsch-api.onrender.com/api/v1/salud) |
 | **Documentación OpenAPI / Swagger UI** | Render (`swagger-ui-dist` local) | [`https://practicas-unsch-api.onrender.com/api-docs`](https://practicas-unsch-api.onrender.com/api-docs) |
 | **Base de datos (PostgreSQL 18)** | Neon (Plan Free · AWS US East 1 · `practicas-unsch` / `production`) | Privada vía TLS (`DATABASE_URL`) |

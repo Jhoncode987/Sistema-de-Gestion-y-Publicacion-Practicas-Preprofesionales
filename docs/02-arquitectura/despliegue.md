@@ -10,7 +10,7 @@ El sistema se despliega en una arquitectura desacoplada de tres capas sobre serv
 
 | Capa / Componente | Proveedor y servicio | Plan y región | Carpeta / Artefacto | URL pública / Acceso |
 |---|---|---|---|---|
-| **Interfaz Web (SPA)** | **Vercel** (Static / CDN) | Plan Hobby · CDN Global | `frontend/` (React 19 + Vite) | [`https://practicas-unsch.vercel.app`](https://practicas-unsch.vercel.app) |
+| **Interfaz Web (SPA)** | **Vercel** (Static / CDN · Dominio propio HTTPS) | Plan Hobby · CDN Global | `frontend/` (React 19 + Vite) | [`https://www.practicasunsch.online`](https://www.practicasunsch.online) *(respaldo: [`https://practicas-unsch.vercel.app`](https://practicas-unsch.vercel.app))* |
 | **API REST (Monolito modular)** | **Render** (Web Service) | Plan Free · US East (Virginia) | `backend/` (Node.js + Express 5) | [`https://practicas-unsch-api.onrender.com`](https://practicas-unsch-api.onrender.com) |
 | **Verificación de salud** | **Render** (API REST) | Plan Free · US East (Virginia) | `GET /api/v1/salud` y `/api/v1/salud/db` | [`https://practicas-unsch-api.onrender.com/api/v1/salud`](https://practicas-unsch-api.onrender.com/api/v1/salud) |
 | **Documentación OpenAPI / Swagger UI** | **Render** (servido en local con `swagger-ui-dist`) | Plan Free · US East (Virginia) | `backend/openapi.yaml` | [`https://practicas-unsch-api.onrender.com/api-docs`](https://practicas-unsch-api.onrender.com/api-docs) |
@@ -28,7 +28,7 @@ flowchart LR
     GitHub["GitHub (rama main)\n+ GitHub Actions CI\n(Jest 112 tests + oxlint + build)"]
 
     subgraph Vercel["Vercel · Plan Hobby (CDN Global)"]
-        FE["Portal Web React 19 + Vite\nhttps://practicas-unsch.vercel.app"]
+        FE["Portal Web React 19 + Vite\nhttps://www.practicasunsch.online"]
     end
 
     subgraph Render["Render · Plan Free (US East - Virginia)"]
@@ -49,7 +49,7 @@ flowchart LR
 
 ### Comunicación y seguridad entre componentes
 - **Frontend → Backend:** `frontend/src/api.js` construye las solicitudes hacia `${VITE_API_URL}/api/v1/...` sobre **HTTPS**, enviando `Authorization: Bearer <token>` en rutas protegidas.
-- **CORS estricto:** `backend/server.cjs` valida `CORS_ORIGIN` permitiendo únicamente el origen exacto del frontend en Vercel (`https://practicas-unsch.vercel.app`), respondiendo `204` a preflights `OPTIONS` con métodos `GET, POST, PUT, OPTIONS` y cabeceras `Content-Type, Authorization`.
+- **CORS estricto:** `backend/server.cjs` valida `CORS_ORIGIN` permitiendo únicamente el origen exacto del frontend en producción (`https://www.practicasunsch.online`), respondiendo `204` a preflights `OPTIONS` con métodos `GET, POST, PUT, OPTIONS` y cabeceras `Content-Type, Authorization`.
 - **Backend → Base de datos:** el cliente `pg` (`Pool`) se conecta a Neon mediante `DATABASE_URL` con cifrado TLS obligatorio (`sslmode=require`) y `connectionTimeoutMillis: 5000`.
 
 ---
@@ -64,7 +64,7 @@ Ninguna credencial real se guarda en el repositorio; las plantillas reproducible
 |---|---|---|
 | `DATABASE_URL` | Sí (en nube) | Cadena de conexión PostgreSQL de Neon (`postgresql://<usuario>:<clave>@<host-neon>/<db>?sslmode=require`). Si no se define en local, `pg` usa `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`. |
 | `JWT_SECRET` | Sí | Clave secreta aleatoria de al menos 32 caracteres para firmar tokens HS256 (sin ella el servidor aborta el arranque). |
-| `CORS_ORIGIN` | Sí (en nube) | Origen exacto del portal web, con `https://` y sin barra final (ejemplo: `https://practicas-unsch.vercel.app`). |
+| `CORS_ORIGIN` | Sí (en nube) | Origen exacto del portal web, con `https://` y sin barra final (ejemplo: `https://www.practicasunsch.online`). |
 | `PORT` | Automática | Puerto HTTP asignado por Render (en local por defecto `3000`). |
 
 ### Vercel (proyecto `frontend`)
@@ -112,7 +112,7 @@ Ninguna credencial real se guarda en el repositorio; las plantillas reproducible
    - **Root Directory:** `frontend`
    - **Framework Preset:** `Vite` (Build: `npm run build`, Output: `dist`)
 3. Definir la variable `VITE_API_URL=https://practicas-unsch-api.onrender.com` y desplegar.
-4. Confirmar que `CORS_ORIGIN` en Render coincide exactamente con `https://practicas-unsch.vercel.app`.
+4. Confirmar que `CORS_ORIGIN` en Render coincide exactamente con `https://www.practicasunsch.online`.
 
 ### 4.4. Integración y despliegue continuo (CI/CD)
 - **Integración Continua (GitHub Actions — [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):** cada `push` o `pull_request` hacia `main` ejecuta automáticamente:
@@ -132,6 +132,6 @@ Al operar sobre infraestructura de costo cero (RC04), existen comportamientos es
 
 ---
 
-## 6. Dominio propio (opcional / futuro)
+## 6. Dominio propio (activo en producción)
 
-El sistema es plenamente accesible vía HTTPS mediante el subdominio gestionado por Vercel (`practicas-unsch.vercel.app`). Si la universidad asigna un dominio institucional en el futuro, basta agregarlo en *Vercel → Settings → Domains*, crear el registro DNS correspondiente (`CNAME` o `A`) y actualizar `CORS_ORIGIN` en Render.
+El portal web se sirve con HTTPS en el dominio propio **`https://www.practicasunsch.online`** (con `https://practicasunsch.online` redirigido al dominio principal y `https://practicas-unsch.vercel.app` disponible como subdominio secundario de respaldo en Vercel). Para asociar o cambiar un dominio adicional, se configura en *Vercel → Settings → Domains*, se actualiza el registro DNS (`CNAME` o `A`) y se sincroniza `CORS_ORIGIN` en Render. El backend permanece en `https://practicas-unsch-api.onrender.com`.

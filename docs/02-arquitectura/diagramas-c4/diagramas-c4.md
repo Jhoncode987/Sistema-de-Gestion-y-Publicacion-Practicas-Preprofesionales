@@ -61,7 +61,7 @@ flowchart TB
 
     subgraph Cloud["Despliegue en Producción (Sprint 3) — HTTPS / TLS"]
         subgraph Vercel["Vercel · Plan Hobby (CDN Global)"]
-            Web["Portal web (SPA)\nReact 19 + Vite\nhttps://practicas-unsch.vercel.app"]
+            Web["Portal web (SPA)\nReact 19 + Vite\nhttps://www.practicasunsch.online"]
         end
 
         subgraph Render["Render · Plan Free (US East - Virginia)"]
@@ -86,7 +86,7 @@ flowchart TB
 
 | Contenedor C4 | Plataforma / Proveedor | Región y Plan | Protocolo y configuración |
 |---|---|---|---|
-| **Portal web (React 19 + Vite)** | **Vercel** | CDN Global · Plan Hobby | Servido por HTTPS en `https://practicas-unsch.vercel.app`; consume la API vía `VITE_API_URL`. |
+| **Portal web (React 19 + Vite)** | **Vercel** | CDN Global · Plan Hobby | Servido por HTTPS en `https://www.practicasunsch.online` (respaldo: `https://practicas-unsch.vercel.app`); consume la API vía `VITE_API_URL`. |
 | **Backend / API REST (Node.js + Express 5)** | **Render** (Web Service) | US East (Virginia) · Plan Free | Expuesto por HTTPS en `https://practicas-unsch-api.onrender.com` (`/api/v1/*`, `/api-docs`); CORS restringido por `CORS_ORIGIN`. |
 | **Base de datos (PostgreSQL 18)** | **Neon** (Serverless PostgreSQL) | AWS US East 1 (N. Virginia) · Plan Free | Proyecto `practicas-unsch`, rama `production`; conexión cifrada por TLS (`DATABASE_URL` con `sslmode=require`). |
 
