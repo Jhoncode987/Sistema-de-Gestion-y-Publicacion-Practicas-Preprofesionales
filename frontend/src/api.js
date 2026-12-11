@@ -10,7 +10,7 @@ export async function pedirApi(ruta, token, { metodo = "GET", cuerpo, archivo } 
     respuesta = await fetch(`${URL_API}/api/v1${ruta}`, {
       method: metodo,
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(cuerpo ? { "Content-Type": "application/json" } : {}),
         ...(archivo ? { "Content-Type": archivo.type || "application/octet-stream" } : {})
       },

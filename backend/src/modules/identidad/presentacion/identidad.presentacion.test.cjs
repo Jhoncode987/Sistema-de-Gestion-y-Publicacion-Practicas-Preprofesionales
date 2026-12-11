@@ -1,7 +1,7 @@
 const test = require("../../../compartido/pruebas.cjs");
 const assert = require("node:assert/strict");
 
-const { crearAutenticar, requerirRol } = require("./autenticacion.middleware.cjs");
+const { crearAutenticar, crearAutenticarOpcional, requerirRol } = require("./autenticacion.middleware.cjs");
 const { crearAuthRouter, crearManejadores } = require("./auth.routes.cjs");
 const { crearServicioTokens } = require("../infraestructura/tokens.cjs");
 const {
@@ -193,4 +193,27 @@ test("crearAuthRouter registra todas las rutas de autenticación y verificación
     ["get", "/estudiantes/:id/reporte"],
     ["put", "/estudiantes/:id/verificacion"]
   ]);
+});
+
+test("autenticarOpcional rellena req.usuario si el Bearer es válido y permite pasar si falta o es inválido", () => {
+  const opcional = crearAutenticarOpcional(tokens);
+  const token = tokens.emitir({ id: "4", rol: "estudiante" });
+
+  let paso = false;
+  const reqConToken = peticion(`Bearer ${token}`);
+  opcional(reqConToken, respuestaFalsa(), () => { paso = true; });
+  assert.equal(paso, true);
+  assert.deepEqual(reqConToken.usuario, { id: "4", rol: "estudiante" });
+
+  paso = false;
+  const reqAnonima = peticion(undefined);
+  opcional(reqAnonima, respuestaFalsa(), () => { paso = true; });
+  assert.equal(paso, true);
+  assert.equal(reqAnonima.usuario, undefined);
+
+  paso = false;
+  const reqInvalida = peticion("Bearer token-roto");
+  opcional(reqInvalida, respuestaFalsa(), () => { paso = true; });
+  assert.equal(paso, true);
+  assert.equal(reqInvalida.usuario, undefined);
 });

@@ -46,7 +46,8 @@ test("openapi.yaml documenta todas las rutas implementadas", () => {
     "ofertas.routes.cjs": "/ofertas",
     "coordinacion.routes.cjs": "/coordinacion",
     "postulaciones.routes.cjs": "/postulaciones",
-    "auth.routes.cjs": "/auth"
+    "auth.routes.cjs": "/auth",
+    "asistente.routes.cjs": "/asistente"
   };
   const faltan = [];
 

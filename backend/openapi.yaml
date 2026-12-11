@@ -22,6 +22,7 @@ tags:
   - name: Ofertas
   - name: Coordinación
   - name: Postulaciones
+  - name: Asistente
 security:
   - bearerAuth: []
 paths:
@@ -536,6 +537,64 @@ paths:
         "400": { $ref: "#/components/responses/DatosInvalidos" }
         "401": { $ref: "#/components/responses/NoAutenticado" }
         "403": { $ref: "#/components/responses/Prohibido" }
+  /asistente/consultar:
+    post:
+      tags: [Asistente]
+      summary: Consulta al agente RAG sobre reglamento de prácticas y ofertas vigentes
+      description: Admite acceso público (sin sesión) o autenticado con Bearer JWT. Aplica límite de consultas por usuario autenticado o por IP del cliente.
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pregunta]
+              properties:
+                pregunta:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                  example: ¿Cuántos créditos mínimos necesito para realizar prácticas preprofesionales?
+      responses:
+        "200":
+          description: Respuesta generada con sus fuentes citadas
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RespuestaAsistente" }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "429":
+          description: "Demasiadas consultas seguidas (`DEMASIADAS_CONSULTAS`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "503": { $ref: "#/components/responses/NoDisponible" }
+  /asistente/indexar:
+    post:
+      tags: [Asistente]
+      summary: Indexa o reindexa un documento Markdown en la base vectorial (solo coordinador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo, fuente, contenido]
+              properties:
+                titulo: { type: string, minLength: 3, maxLength: 200 }
+                fuente: { type: string, minLength: 3, maxLength: 255 }
+                contenido: { type: string, minLength: 20 }
+                forzar: { type: boolean, default: false }
+      responses:
+        "201":
+          description: Documento indexado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResultadoIndexacion" }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "503": { $ref: "#/components/responses/NoDisponible" }
 components:
   securitySchemes:
     bearerAuth:
@@ -674,3 +733,25 @@ components:
         finalizadaEn: { type: string, format: date-time, nullable: true }
         asesorNombre: { type: string, nullable: true }
         asesorAsignadoEn: { type: string, format: date-time, nullable: true }
+    RespuestaAsistente:
+      type: object
+      properties:
+        respuesta: { type: string }
+        ofertasConsultadas: { type: integer }
+        fuentes:
+          type: array
+          items:
+            type: object
+            properties:
+              titulo: { type: string }
+              fuente: { type: string }
+              seccion: { type: string }
+              similitud: { type: number, nullable: true }
+    ResultadoIndexacion:
+      type: object
+      properties:
+        documentoId: { type: string }
+        titulo: { type: string }
+        fuente: { type: string }
+        fragmentosIndexados: { type: integer }
+        omitido: { type: boolean }

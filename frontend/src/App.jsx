@@ -7,6 +7,7 @@ import {
 import PanelCoordinador from "./PanelCoordinador.jsx";
 import PanelEmpresa from "./PanelEmpresa.jsx";
 import PanelEstudiante from "./PanelEstudiante.jsx";
+import AsistenteChat from "./AsistenteChat.jsx";
 import { useSesion } from "./sesion.js";
 import "./App.css";
 
@@ -175,8 +176,18 @@ export default function App() {
   if (!conSesion) {
     const Pagina = RUTAS_ACCESO[hash] ?? PaginaIngresar;
 
-    return <Pagina sesion={sesion} />;
+    return (
+      <>
+        <Pagina sesion={sesion} />
+        <AsistenteChat token={null} alExpirar={sesion.cerrarSesion} />
+      </>
+    );
   }
 
-  return <Portal sesion={sesion} hash={hash} />;
+  return (
+    <>
+      <Portal sesion={sesion} hash={hash} />
+      <AsistenteChat token={sesion.token} alExpirar={sesion.cerrarSesion} />
+    </>
+  );
 }

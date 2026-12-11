@@ -67,8 +67,14 @@ const {
 } = require("./src/modules/identidad/aplicacion/verificacion-creditos.cjs");
 const { crearObtenerPerfil, crearObtenerPerfiles } = require("./src/modules/identidad/aplicacion/obtener-perfil.cjs");
 const { crearDocumentacionApi } = require("./src/compartido/documentacion-api.cjs");
-const { crearAutenticar, requerirRol } = require("./src/modules/identidad/presentacion/autenticacion.middleware.cjs");
+const { crearAutenticar, crearAutenticarOpcional, requerirRol } = require("./src/modules/identidad/presentacion/autenticacion.middleware.cjs");
 const { crearAuthRouter } = require("./src/modules/identidad/presentacion/auth.routes.cjs");
+const { crearVectoresRepository } = require("./src/modules/asistente/infraestructura/vectores.repository.cjs");
+const { crearAdaptadorGemini, calcularHashSha256 } = require("./src/modules/asistente/infraestructura/gemini.adapter.cjs");
+const { crearLimitadorConsultas } = require("./src/modules/asistente/aplicacion/limitador-consultas.cjs");
+const { crearConsultarAsistente } = require("./src/modules/asistente/aplicacion/consultar-asistente.cjs");
+const { crearIndexarDocumento } = require("./src/modules/asistente/aplicacion/indexar-documento.cjs");
+const { crearAsistenteRouter } = require("./src/modules/asistente/presentacion/asistente.routes.cjs");
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error(
@@ -157,6 +163,7 @@ const claves = crearServicioClaves();
 const tokens = crearServicioTokens({ secreto: process.env.JWT_SECRET });
 const limitador = crearLimitadorIntentos();
 const autenticar = crearAutenticar(tokens);
+const autenticarOpcional = crearAutenticarOpcional(tokens);
 const obtenerPerfil = crearObtenerPerfil({ usuariosRepository });
 
 app.use(
@@ -236,6 +243,38 @@ app.use(
     finalizarPractica: crearFinalizarPractica(dependenciasPostulaciones),
     asignarAsesor: crearAsignarAsesor(dependenciasPostulaciones),
     verPostulacionesCoordinacion: crearVerPostulacionesCoordinacion(dependenciasPostulaciones)
+  })
+);
+
+// Asistente RAG: habla con Ofertas solo por su caso de uso listarOfertas (sin SQL cruzado).
+// Si falta GEMINI_API_KEY el servidor inicia normalmente y solo el asistente responde 503.
+const vectoresRepo = crearVectoresRepository(pool);
+const adaptadorGemini = crearAdaptadorGemini({ apiKey: process.env.GEMINI_API_KEY });
+const limitadorConsultas = crearLimitadorConsultas();
+const fachadaOfertas = {
+  // listarOfertas valida parámetros de consulta como strings (igual que req.query).
+  listarVigentes: () => listarOfertas({ page: "1", pageSize: "20" })
+};
+
+app.use(
+  "/api/v1/asistente",
+  crearAsistenteRouter({
+    autenticar,
+    autenticarOpcional,
+    soloCoordinador: requerirRol("coordinador"),
+    consultarAsistente: crearConsultarAsistente({
+      embeddingsPuerto: adaptadorGemini,
+      llmPuerto: adaptadorGemini,
+      vectoresRepo,
+      fachadaOfertas,
+      limitador: limitadorConsultas
+    }),
+    indexarDocumento: crearIndexarDocumento({
+      embeddingsPuerto: adaptadorGemini,
+      vectoresRepo,
+      obtenerPerfilUsuario,
+      calcularHash: calcularHashSha256
+    })
   })
 );
 
